@@ -93,7 +93,7 @@
     "id": "historic-cairo",
     "kind": "history",
     "category": "Islamic history",
-    "title_angle": "How do Cairo’s gates reveal the layers of its history?",
+    "title_angle": "How do Cairo\u2019s gates reveal the layers of its history?",
     "search_phrase": "Historic Cairo",
     "thumbnail_anchor": "stone gateway",
     "thumbnail_visual_story": "An unoccupied historic stone gateway frames a quiet courtyard on the right in clear daylight",
@@ -172,7 +172,7 @@
       "Artistic backgrounds are illustrative; they are not records of a specific historical scene."
     ],
     "content_pillar": "urban-layers",
-    "investigation_question": "How do Cairo’s gates reveal the layers of its history?",
+    "investigation_question": "How do Cairo\u2019s gates reveal the layers of its history?",
     "visual_palette": [
       "stone gates",
       "fountain",
@@ -183,7 +183,7 @@
     "id": "abbasid-baghdad",
     "kind": "history",
     "category": "Islamic history",
-    "title_angle": "What survives of Baghdad’s circular City of Peace?",
+    "title_angle": "What survives of Baghdad\u2019s circular City of Peace?",
     "search_phrase": "Abbasid Baghdad",
     "thumbnail_anchor": "brick archway",
     "thumbnail_visual_story": "An empty brick archway opens onto an illustrative riverside cityscape on the right in soft daylight",
@@ -262,7 +262,7 @@
       "Artistic backgrounds are illustrative; they are not records of a specific historical scene."
     ],
     "content_pillar": "lost-capitals",
-    "investigation_question": "What survives of Baghdad’s circular City of Peace?",
+    "investigation_question": "What survives of Baghdad\u2019s circular City of Peace?",
     "visual_palette": [
       "circular city model",
       "riverbank",
@@ -736,7 +736,7 @@
       {
         "id": "s1",
         "url": "https://whc.unesco.org/en/list/603/",
-        "title": "UNESCO: Samarkand – Crossroad of Cultures"
+        "title": "UNESCO: Samarkand \u2013 Crossroad of Cultures"
       }
     ],
     "facts": [
@@ -745,7 +745,7 @@
       "The city was founded in the seventh century BCE.",
       "Its most significant development occurred in the Timurid period.",
       "That Timurid development spanned the fourteenth and fifteenth centuries.",
-      "Ulugh-Beg’s Observatory is among its major monuments.",
+      "Ulugh-Beg\u2019s Observatory is among its major monuments.",
       "The Registan includes a mosque and madrasas.",
       "The Bibi-Khanum Mosque is another major monument."
     ],
@@ -777,7 +777,7 @@
       },
       {
         "id": "c6",
-        "text": "Ulugh-Beg’s Observatory is among its major monuments.",
+        "text": "Ulugh-Beg\u2019s Observatory is among its major monuments.",
         "source_id": "s1"
       },
       {
@@ -801,10 +801,10 @@
     "id": "sanaa-towers",
     "kind": "history",
     "category": "Islamic history",
-    "title_angle": "What makes Sana’a’s old skyline unlike a modern city?",
+    "title_angle": "What makes Sana\u2019a\u2019s old skyline unlike a modern city?",
     "search_phrase": "Sanaa Tower Houses",
     "content_pillar": "vertical-cities",
-    "investigation_question": "What makes Sana’a’s old skyline unlike a modern city?",
+    "investigation_question": "What makes Sana\u2019a\u2019s old skyline unlike a modern city?",
     "visual_palette": [
       "earthen wall texture",
       "tower skyline",
@@ -833,7 +833,7 @@
       }
     ],
     "facts": [
-      "Sana’a stands in a mountain valley at an altitude of 2,200 metres.",
+      "Sana\u2019a stands in a mountain valley at an altitude of 2,200 metres.",
       "The city has been inhabited for more than 2,500 years.",
       "It became an important centre for spreading Islam in the seventh and eighth centuries.",
       "Its heritage includes mosques, hammams and houses.",
@@ -843,7 +843,7 @@
     "claims": [
       {
         "id": "c1",
-        "text": "Sana’a stands in a mountain valley at an altitude of 2,200 metres.",
+        "text": "Sana\u2019a stands in a mountain valley at an altitude of 2,200 metres.",
         "source_id": "s1"
       },
       {
@@ -919,7 +919,7 @@
       "It replaced Marrakesh as the capital of the kingdom.",
       "Its urban fabric includes madrasas, fondouks, residences, mosques and fountains.",
       "Its principal monuments date from this period of growth.",
-      "Morocco’s political capital transferred to Rabat in 1912.",
+      "Morocco\u2019s political capital transferred to Rabat in 1912.",
       "Fez retained its cultural and spiritual importance."
     ],
     "claims": [
@@ -950,7 +950,7 @@
       },
       {
         "id": "c6",
-        "text": "Morocco’s political capital transferred to Rabat in 1912.",
+        "text": "Morocco\u2019s political capital transferred to Rabat in 1912.",
         "source_id": "s1"
       },
       {
@@ -963,6 +963,258 @@
     "uncertainties": [
       "Illustrative reconstructions are not photographs of historical events.",
       "Do not infer secret chambers, conspiracies or undocumented technical details from these claims."
+    ]
+  },
+  {
+    "id": "quran-hujurat-respect",
+    "kind": "quran",
+    "category": "Quran lessons",
+    "title_angle": "What does Surah Al-Hujurat teach about respect?",
+    "search_phrase": "Surah Al-Hujurat respect",
+    "thumbnail_anchor": "closed unlettered book",
+    "thumbnail_visual_story": "A closed unlettered book beside a lantern in an empty study",
+    "thumbnail_forbidden_terms": [
+      "person",
+      "people",
+      "portrait",
+      "face",
+      "prophet",
+      "angel"
+    ],
+    "sources": [
+      "https://quran.com/al-hujurat/12-13"
+    ],
+    "source_records": [
+      {
+        "id": "s1",
+        "url": "https://quran.com/al-hujurat/12-13",
+        "title": "Quran 49:12\u201313, translation and verse references"
+      }
+    ],
+    "facts": [
+      "Surah Al-Hujurat is chapter 49 of the Quran.",
+      "Verse 49:13 addresses humanity.",
+      "Verse 49:13 describes humanity as created from male and female.",
+      "Verse 49:13 mentions peoples and tribes.",
+      "Verse 49:13 links this diversity with knowing one another.",
+      "Verse 49:13 connects nobility before Allah with righteousness.",
+      "Verse 49:12 cautions believers against much suspicion.",
+      "Verse 49:12 prohibits spying and backbiting."
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "text": "Surah Al-Hujurat is chapter 49 of the Quran.",
+        "source_id": "s1"
+      },
+      {
+        "id": "c2",
+        "text": "Verse 49:13 addresses humanity.",
+        "source_id": "s1"
+      },
+      {
+        "id": "c3",
+        "text": "Verse 49:13 describes humanity as created from male and female.",
+        "source_id": "s1"
+      },
+      {
+        "id": "c4",
+        "text": "Verse 49:13 mentions peoples and tribes.",
+        "source_id": "s1"
+      },
+      {
+        "id": "c5",
+        "text": "Verse 49:13 links this diversity with knowing one another.",
+        "source_id": "s1"
+      },
+      {
+        "id": "c6",
+        "text": "Verse 49:13 connects nobility before Allah with righteousness.",
+        "source_id": "s1"
+      },
+      {
+        "id": "c7",
+        "text": "Verse 49:12 cautions believers against much suspicion.",
+        "source_id": "s1"
+      },
+      {
+        "id": "c8",
+        "text": "Verse 49:12 prohibits spying and backbiting.",
+        "source_id": "s1"
+      }
+    ],
+    "hadith": [],
+    "uncertainties": [
+      "Artistic backgrounds are illustrative; they are not records of a specific historical scene."
+    ],
+    "content_pillar": "quran-ethics",
+    "investigation_question": "How do verses 49:12\u201313 connect respect and human diversity?",
+    "visual_palette": [
+      "closed book",
+      "lantern",
+      "empty study",
+      "intersecting garden paths"
+    ]
+  },
+  {
+    "id": "timeline-the-ottoman-empire",
+    "kind": "history",
+    "category": "Islamic history",
+    "content_pillar": "islamic-rulers",
+    "history_subject": "the Ottoman Empire",
+    "history_label": "Ottoman Empire",
+    "history_period": "c. 1299 \u2013 1922",
+    "thumbnail_visual_story": "An empty Ottoman mosque courtyard and palace exterior beside the Bosphorus, no people",
+    "facts": [
+      "The Seljuq sultanate held power in much of Anatolia before the rise of the Ottomans.",
+      "Mongol victories weakened the Seljuq state.",
+      "Regional principalities arose in Anatolia during the fragmentation of Seljuq power."
+    ],
+    "claims": [
+      {
+        "id": "era-1-1",
+        "source_id": "source-1",
+        "text": "The Seljuq sultanate held power in much of Anatolia before the rise of the Ottomans."
+      },
+      {
+        "id": "era-1-2",
+        "source_id": "source-1",
+        "text": "Mongol victories weakened the Seljuq state."
+      },
+      {
+        "id": "era-1-3",
+        "source_id": "source-1",
+        "text": "Regional principalities arose in Anatolia during the fragmentation of Seljuq power."
+      },
+      {
+        "id": "era-1-4",
+        "source_id": "source-1",
+        "text": "The Ottoman principality originated around 1299."
+      },
+      {
+        "id": "era-2-1",
+        "source_id": "source-2",
+        "text": "The early Ottoman state expanded from Anatolia into the Balkans."
+      },
+      {
+        "id": "era-2-2",
+        "source_id": "source-2",
+        "text": "The Ottomans made Bursa and then Edirne their capitals before Constantinople."
+      },
+      {
+        "id": "era-2-3",
+        "source_id": "source-2",
+        "text": "Mehmed II conquered Constantinople in 1453."
+      },
+      {
+        "id": "era-2-4",
+        "source_id": "source-2",
+        "text": "Selim I brought Mamluk Syria and Egypt into the empire."
+      },
+      {
+        "id": "era-3-1",
+        "source_id": "source-3",
+        "text": "S\u00fcleyman ruled from 1520 to 1566."
+      },
+      {
+        "id": "era-3-2",
+        "source_id": "source-3",
+        "text": "Ottoman armies acquired control over much of Hungary during his reign."
+      },
+      {
+        "id": "era-3-3",
+        "source_id": "source-3",
+        "text": "Sinan designed major public buildings across the empire."
+      },
+      {
+        "id": "era-3-4",
+        "source_id": "source-3",
+        "text": "Imperial patronage supported architecture and the decorative arts."
+      },
+      {
+        "id": "era-4-1",
+        "source_id": "source-4",
+        "text": "The Mosque of Ahmet I continued traditions associated with the architect Sinan."
+      },
+      {
+        "id": "era-4-2",
+        "source_id": "source-4",
+        "text": "The Tulip Period saw distinctive developments in Ottoman court culture."
+      },
+      {
+        "id": "era-4-3",
+        "source_id": "source-4",
+        "text": "Ottoman patrons and artists incorporated influences from Europe in the eighteenth century."
+      },
+      {
+        "id": "era-4-4",
+        "source_id": "source-4",
+        "text": "Older artistic practices continued alongside newer styles."
+      },
+      {
+        "id": "era-5-1",
+        "source_id": "source-5",
+        "text": "The Grand National Assembly of Turkey opened before the Ottoman sultanate was abolished."
+      },
+      {
+        "id": "era-5-2",
+        "source_id": "source-5",
+        "text": "The 1921 constitution established the principle of national sovereignty."
+      },
+      {
+        "id": "era-5-3",
+        "source_id": "source-5",
+        "text": "The Ottoman sultanate was abolished on November 1, 1922."
+      },
+      {
+        "id": "era-5-4",
+        "source_id": "source-5",
+        "text": "The Republic of Turkey was proclaimed on October 29, 1923."
+      }
+    ],
+    "source_records": [
+      {
+        "id": "source-1",
+        "title": "The Met \u00b7 Anatolia and the Caucasus, 1000\u20131400",
+        "url": "https://www.metmuseum.org/en/toah/ht/07/waa"
+      },
+      {
+        "id": "source-2",
+        "title": "The Met \u00b7 The Art of the Ottomans before 1600",
+        "url": "https://www.metmuseum.org/en/essays/the-art-of-the-ottomans-before-1600"
+      },
+      {
+        "id": "source-3",
+        "title": "The Met \u00b7 The Age of S\u00fcleyman",
+        "url": "https://www.metmuseum.org/en/essays/the-age-of-suleyman-the-magnificent-r-1520-1566"
+      },
+      {
+        "id": "source-4",
+        "title": "The Met \u00b7 The Art of the Ottomans after 1600",
+        "url": "https://www.metmuseum.org/en/essays/the-art-of-the-ottomans-after-1600"
+      },
+      {
+        "id": "source-5",
+        "title": "Atat\u00fcrk Research Center \u00b7 Political Reforms",
+        "url": "https://atam.gov.tr/siyasal-devrimler/"
+      }
+    ],
+    "sources": [
+      "https://www.metmuseum.org/en/toah/ht/07/waa",
+      "https://www.metmuseum.org/en/essays/the-art-of-the-ottomans-before-1600",
+      "https://www.metmuseum.org/en/essays/the-age-of-suleyman-the-magnificent-r-1520-1566",
+      "https://www.metmuseum.org/en/essays/the-art-of-the-ottomans-after-1600",
+      "https://atam.gov.tr/siyasal-devrimler/"
+    ],
+    "investigation_question": "How did the Ottoman state develop and change across its history?",
+    "title_angle": "How did the Ottoman state develop and change across its history?",
+    "search_phrase": "Ottoman Islamic history",
+    "thumbnail_anchor": "Ottoman mosque",
+    "visual_palette": [
+      "mosque architecture",
+      "Bosphorus coast",
+      "unoccupied palace",
+      "unlettered map"
     ]
   }
 ]

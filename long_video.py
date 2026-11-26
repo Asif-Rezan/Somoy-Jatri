@@ -650,12 +650,14 @@ def stage_story():
                     store.save(f'runs/{run_id()}/' + key, value)
 
             story = w.make_story(dt.datetime.now(ZoneInfo('Asia/Dhaka')).date().isoformat(),
-                                 history[-30:], checkpoint=StoryResponses())
+                                 history, checkpoint=StoryResponses())
             w.validate_story(story)
+            w.assert_distinct_story(story, history)
             validate_engagement(story)
             store.save(checkpoint, story)
         else:
             w.validate_story(story)
+            w.assert_distinct_story(story, store.load('history.json', []))
             validate_engagement(story)
             print(json.dumps({'check': 'Resume saved sourced story', 'passed': True}), flush=True)
         (ROOT/'story.json').write_text(json.dumps(story, indent=2))
@@ -799,6 +801,7 @@ def upload():
     story = json.loads((ROOT/'story.json').read_text())
     digest = hashlib.sha256(' '.join(s['narration'] for s in story['scenes']).encode()).hexdigest()
     history = store.load('history.json', [])
+    w.assert_distinct_story(story, history)
     if any(h.get('hash') == digest for h in history):
         raise RuntimeError('Story was already uploaded')
     from history_coverage import finalize_title, with_chapters

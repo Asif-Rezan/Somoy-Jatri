@@ -13,7 +13,7 @@ class ContentTests(unittest.TestCase):
 
     def test_catalog_contains_cited_history_and_hadith(self):
         topics=c.catalog()
-        self.assertEqual({t['kind'] for t in topics},{'history','hadith'})
+        self.assertEqual({t['kind'] for t in topics},{'history','hadith','quran'})
         self.assertEqual(len({t['id'] for t in topics}),len(topics))
         for topic in topics:
             self.assertTrue(topic['claims'])
@@ -83,10 +83,10 @@ class ContentTests(unittest.TestCase):
                 Draft202012Validator.check_schema(schema)
                 chapters = schema['properties']['scenes']['properties']
                 self.assertEqual(len(chapters), 20)
-                for chapter in chapters.values():
+                for number, chapter in enumerate(chapters.values(), 1):
                     self.assertEqual(chapter['required'].count('claim_ids'), 1)
                     self.assertEqual(chapter['properties']['claim_ids']['items']['enum'],
-                                     [claim['id'] for claim in topic['claims']])
+                                     [claim['id'] for claim in topic['claims'] if not topic.get('history_subject') or claim['id'].startswith(f"era-{(number - 1) // 4 + 1}-")])
                 chapters['chapter_01']['required'].append('mutation-probe')
                 chapters['chapter_01']['properties']['claim_ids']['items']['enum'].append('probe')
                 self.assertNotIn('mutation-probe', chapters['chapter_02']['required'])
@@ -133,10 +133,20 @@ class TopicRotationTests(unittest.TestCase):
         self.assertNotIn(chosen['id'], {t['id'] for t in topics[:3]})
         self.assertNotIn(chosen['content_pillar'], {t['content_pillar'] for t in topics[1:3]})
 
-    def test_exhaustion_uses_oldest_subject_instead_of_random_repeat(self):
+    def test_topics_older_than_thirty_uploads_are_not_reused(self):
+        topics=c.catalog()
+        previous=[{'topic_id': topics[0]['id']}]+[{'topic_id':'legacy-'+str(i)} for i in range(40)]
+        for day in ['2026-11-26','2026-11-27','2026-11-28']:
+            self.assertNotEqual(c.select_topic(topics,previous,day)['id'],topics[0]['id'])
+        story=self.fixture() if hasattr(self,'fixture') else json.loads(Path('sample-story.json').read_text())
+        with self.assertRaisesRegex(RuntimeError,'Previously published topic'):
+            w.assert_distinct_story(story,[{'topic_id':story['topic_id']}]+previous)
+
+    def test_exhaustion_stops_instead_of_repeating(self):
         topics = c.catalog()[:3]
         previous = [{'topic_id': t['id']} for t in topics]
-        self.assertEqual(c.select_topic(topics, previous, '2026-10-28')['id'], topics[0]['id'])
+        with self.assertRaisesRegex(ValueError, 'No unused'):
+            c.select_topic(topics, previous, '2026-10-28')
 
     def test_thumbnail_path_allows_text_and_scene_path_excludes_it(self):
         import tempfile

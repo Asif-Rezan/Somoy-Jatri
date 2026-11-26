@@ -101,7 +101,7 @@ jobs:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
           DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
         run: |
-          HISTORY_COVERAGE=true python -u long_video.py stage-story
+          HISTORY_COVERAGE=false python -u long_video.py stage-story
           python -u long_video.py prepare
           python -u long_video.py storyboard
           python -u long_video.py refine-plan

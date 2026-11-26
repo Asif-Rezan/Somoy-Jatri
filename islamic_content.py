@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 
 FORMAT = 'islamic-documentary'
 CTA_MARKER = ' Which topic should Somoy Jatri explore next? '
-CTA = CTA_MARKER + 'Leave a comment, like this video, and subscribe to Somoy Jatri for more Islamic history and hadith lessons.'
+CTA = CTA_MARKER + 'Leave a comment, like this video, and subscribe to Somoy Jatri for more Quran lessons, hadith lessons and Islamic history.'
 VISUAL_POLICY = ('Object and architecture only: empty courtyards, period buildings, landscapes, books and everyday objects. '
     'No people, portraits, prophets, companions, angels, divine figures, invented Arabic lettering or legible sacred text. '
     'An illustrative reconstruction is not evidence of a specific historical scene.')
@@ -28,7 +28,7 @@ def catalog():
 
 
 def validate_topic(topic):
-    if topic.get('kind') not in {'history', 'hadith'} or not topic.get('claims') or not topic.get('sources'):
+    if topic.get('kind') not in {'history', 'hadith', 'quran'} or not topic.get('claims') or not topic.get('sources'):
         raise ValueError('Islamic topics require sourced claims and a content kind')
     records = {s['id']:s for s in topic.get('source_records', [])}
     if len(records) != len(topic.get('source_records', [])):
@@ -78,7 +78,7 @@ def source_notes(topic):
     validate_topic(topic)
     rows = [f"{s['title']}: {s['url']}" for s in topic['source_records']]
     return ('Sources and report references:\n'+'\n'.join(rows)+'\n\n'
-        'Hadith meanings are English paraphrases, not verbatim translations or new authenticity assessments. '
+        'Quran and hadith meanings are sourced English paraphrases, not generated verbatim translations or new authenticity assessments. '
         'Visual reconstructions are illustrative. '
         'Educational discussion, not a personal religious ruling.')
 
@@ -125,15 +125,14 @@ def audit_narration(story, ask, *, first_chapter=1):
 
 
 def select_topic(topics, previous, day):
-    """Prefer least recently used subjects, then avoid the last two content pillars."""
+    """Select an unused subject across the full publication history."""
     import datetime
     history = [item for item in previous if isinstance(item, dict)]
     last_seen = {item.get('topic_id'): index for index, item in enumerate(history)}
-    recent = {item.get('topic_id') for item in history[-10:]}
-    available = [topic for topic in topics if topic['id'] not in recent]
+    used = {item.get('topic_id') for item in history}
+    available = [topic for topic in topics if topic['id'] not in used]
     if not available:
-        oldest = min(last_seen.get(topic['id'], -1) for topic in topics)
-        available = [topic for topic in topics if last_seen.get(topic['id'], -1) == oldest]
+        raise ValueError('No unused sourced topics remain; add reviewed topics before generating another video')
     by_id = {topic['id']: topic for topic in topics}
     pillars = {by_id.get(item.get('topic_id'), {}).get('content_pillar') for item in history[-2:]}
     varied = [topic for topic in available if topic.get('content_pillar') not in pillars]

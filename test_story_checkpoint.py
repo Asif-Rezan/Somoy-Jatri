@@ -12,7 +12,7 @@ class StoryCheckpointTests(unittest.TestCase):
     def test_resume_saved_story_does_not_generate_another_episode(self):
         story = json.loads(Path('sample-story.json').read_text())
         store = MagicMock()
-        store.load.side_effect = [{}, story]
+        store.load.side_effect = [{}, story, []]
         with tempfile.TemporaryDirectory() as directory, patch.object(lv, 'ROOT', Path(directory)), \
              patch('long_video.w.Store', return_value=store), \
              patch('long_video.w.make_story') as generate, \
@@ -25,7 +25,7 @@ class StoryCheckpointTests(unittest.TestCase):
         story = json.loads(Path('sample-story.json').read_text())
         story['fictional'] = True
         store = MagicMock()
-        store.load.side_effect = [{}, story]
+        store.load.side_effect = [{}, story, []]
         with tempfile.TemporaryDirectory() as directory, patch.object(lv, 'ROOT', Path(directory)), \
              patch('long_video.w.Store', return_value=store), \
              patch('long_video.w.make_story') as generate, \

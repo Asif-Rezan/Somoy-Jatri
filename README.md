@@ -125,3 +125,7 @@ image, without adding text, gradients or branding afterward. SSD-1B remains the
 free CPU default and does not guarantee correct spelling or high CTR. Review real
 outputs for lettering quality; SEO metadata is subject-specific, not a guarantee
 of search traffic. Existing checkpointed scripts keep their topic until a fresh run.
+
+## Islamic topics and duplicate protection
+
+Daily generation uses the sourced Islamic catalog (`islamic_topics.json`), including Quran lessons, hadith meanings and Islamic history. Religious text is paraphrased from referenced evidence; illustrative backgrounds follow each scene and exclude religious figure depictions. Full publication history is checked during selection and again before upload. Used topic IDs are never automatically recycled. When all reviewed topics have been used, generation stops before rendering/upload; add new sourced topics to continue. Keep the existing Drive history and upload receipts for this protection to remain effective.

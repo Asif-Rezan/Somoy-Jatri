@@ -179,7 +179,7 @@ def make_story(day, previous, checkpoint=None):
     from islamic_content import catalog, CONTENT_POLICY, VISUAL_POLICY, CTA, SourceGroundingError, audit_narration
     from history_coverage import CTA as HISTORY_CTA, catalog as history_catalog, package as history_package
     from islamic_content import select_topic
-    topics = history_catalog() if os.getenv('HISTORY_COVERAGE') == 'true' else catalog()
+    topics = catalog() if os.getenv('CONTENT_TYPE', 'islamic-documentary') == 'islamic-documentary' else (history_catalog() if os.getenv('HISTORY_COVERAGE') == 'true' else catalog())
     topic = select_topic(topics, previous, day)
     coverage = bool(topic.get('history_subject'))
     documentary = 'history documentary' if coverage else 'Islamic documentary'
@@ -319,9 +319,11 @@ def assert_distinct_story(story, history):
     def words(value):
         return set(re.findall(r"[a-z]{4,}", value.lower())) - {
             'the', 'that', 'with', 'from', 'when', 'this', 'into', 'their', 'history'}
+    if story.get('topic_id') and any(item.get('topic_id') == story['topic_id'] for item in history if isinstance(item, dict)):
+        raise RuntimeError('Previously published topic rejected')
     title = words(story['title'])
     plot = words(' '.join(scene.get('summary', '') for scene in story['scenes']))
-    for item in history[-30:]:
+    for item in history:
         if not isinstance(item, dict):
             continue
         old_title = words(item.get('title', ''))
@@ -850,7 +852,7 @@ def run(daily=False):
         raise RuntimeError('Run already uploaded or needs upload reconciliation; inspect state before continuing')
     music_credit = load_music(store, root)
     history = store.load('history.json', [])
-    story = state.get('story') or make_story(day, history[-30:])
+    story = state.get('story') or make_story(day, history)
     assert_distinct_story(story, history)
     digest = hashlib.sha256(' '.join(s['narration'] for s in story['scenes']).encode()).hexdigest()
     if digest in [h.get('hash') for h in history]:
