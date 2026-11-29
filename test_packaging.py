@@ -39,8 +39,8 @@ class PackagingTests(unittest.TestCase):
         self.assertLessEqual(len(result['tags']), 12)
         self.assertNotIn('unrelated trending topic', result['tags'])
         self.assertIn(self.topic['thumbnail_visual_story'], result['thumbnail_prompt'])
-        self.assertIn('bold readable text', result['thumbnail_prompt'])
-        self.assertIn(result['thumbnail_text'], result['thumbnail_prompt'])
+        self.assertIn('large editorial headline added separately', result['thumbnail_prompt'])
+        self.assertNotIn(result['thumbnail_text'], result['thumbnail_prompt'])
         self.assertNotIn('no text', result['thumbnail_prompt'])
 
     def test_production_details_are_replaced_by_subject_facts(self):
@@ -108,8 +108,8 @@ class PackagingTests(unittest.TestCase):
             render_thumbnail(source, 'HOW WAS IT BUILT?', target, 'Ancient Egypt and pyramids')
             with Image.open(target) as image:
                 self.assertEqual(image.size, (1280, 720))
-                # Export preserves the complete generated image without overlays.
-                for point in ((80, 590), (1200, 590), (900, 360)):
+                # The focal artwork remains clear on the right; lettering occupies the left.
+                for point in ((1200, 590), (900, 360)):
                     self.assertLess(max(abs(a-b) for a,b in zip(image.getpixel(point), (194, 138, 69))), 4)
             self.assertLess(target.stat().st_size, 2*1024*1024)
 

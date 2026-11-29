@@ -63,6 +63,8 @@ jobs:
           fi
           node --test test_music_retry.cjs
   prepare:
+    outputs:
+      skipped: ${{ steps.story.outputs.skipped }}
     needs: validate
     if: ${{ !inputs.cleanup_run }}
     runs-on: ubuntu-24.04
@@ -96,21 +98,27 @@ jobs:
           EXPECTED_CHANNEL_ID: UCoqbUdZG8anRCCW9eK4snZA
           REQUIRE_PUBLIC_PUBLISH: 'false'
         run: python oauth_check.py
-      - name: Generate fresh documentary story and exact narration storyboard
+      - name: Select an unused sourced documentary topic
+        id: story
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
           DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
         run: |
           HISTORY_COVERAGE=false python -u long_video.py stage-story
+      - name: Prepare narration and storyboard
+        if: ${{ steps.story.outputs.skipped != 'true' }}
+        run: |
           python -u long_video.py prepare
           python -u long_video.py storyboard
           python -u long_video.py refine-plan
       - name: Save preparation privately
+        if: ${{ steps.story.outputs.skipped != 'true' }}
         env:
           DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
           DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
         run: python -u long_video.py save-preparation
   images:
+    if: ${{ needs.prepare.outputs.skipped != 'true' }}
     needs: prepare
     strategy:
       fail-fast: false

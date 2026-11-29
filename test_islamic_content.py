@@ -156,9 +156,9 @@ class TopicRotationTests(unittest.TestCase):
             path = Path(folder)/'image.png'
             w.make_image('A water tunnel', path, thumbnail_text='HOW DID WATER FLOW?')
             prompt = generate.call_args.args[0]
-            self.assertIn('"HOW DID WATER FLOW?"', prompt)
-            self.assertNotIn('no text', prompt.lower())
-            self.assertTrue(generate.call_args.kwargs['allow_text'])
+            self.assertIn('large editorial headline added separately', prompt)
+            self.assertIn('no text', prompt.lower())
+            self.assertFalse(generate.call_args.kwargs['allow_text'])
             w.make_image('A water tunnel', path)
             self.assertIn('No text', generate.call_args.args[0])
             self.assertNotIn('allow_text', generate.call_args.kwargs)

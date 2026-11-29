@@ -19,24 +19,37 @@ def hook_layout(text):
     if not 2 <= len(words) <= 5 or len(text) > 30 or not text.endswith('?'):
         raise ValueError('Thumbnail hook must be a short documentary question')
     measure = ImageDraw.Draw(Image.new('RGB', (1, 1)))
-    for size in range(112, 63, -4):
+    for size in range(144, 63, -4):
         font = _font(size)
         for count in (1, 2, 3):
             for breaks in combinations(range(1, len(words)), count - 1):
                 cuts = (0,) + breaks + (len(words),)
                 lines = [' '.join(words[cuts[i]:cuts[i + 1]]) for i in range(count)]
-                if all(measure.textbbox((0, 0), line, font=font, stroke_width=3)[2] <= 500
+                if all(measure.textbbox((0, 0), line, font=font, stroke_width=3)[2] <= 610
                        for line in lines):
                     return lines, size
     raise ValueError('Thumbnail hook cannot fit at readable size')
 
 
 def render_thumbnail(source, text, target, category='Islamic'):
-    # Typography and composition are already part of the generated image.
-    # Only resize/encode for YouTube; never paint text over the artwork.
+    lines, size = hook_layout(text)
     with Image.open(source) as original:
-        image = original.convert('RGB').resize((1280, 720), Image.Resampling.LANCZOS)
+        image = ImageOps.fit(original.convert('RGB'), (1280, 720), Image.Resampling.LANCZOS)
+    # Reserve a stable dark text zone; never rely on diffusion to spell the hook.
+    shade = Image.new('RGBA', image.size)
+    draw = ImageDraw.Draw(shade)
+    for x in range(750):
+        draw.line((x,0,x,720), fill=(8,15,24,round(235*max(0,1-x/750))))
+    image = Image.alpha_composite(image.convert('RGBA'),shade).convert('RGB')
+    face = _font(size)
+    draw = ImageDraw.Draw(image)
+    height = len(lines)*(size+14)
+    y = max(60,(720-height)//2)
+    for line in lines:
+        draw.text((38,y),line,font=face,fill=(255,242,185),stroke_width=5,stroke_fill=(10,12,18))
+        y += size+14
     return _save_jpeg(image, target)
+
 
 
 def luminance(color):

@@ -432,7 +432,7 @@ def make_image(prompt, path, *, thumbnail_text=None):
         if thumbnail_text is None:
             produce_file(path, lambda candidate: generate(prompt, candidate), 'Image generation')
         else:
-            produce_file(path, lambda candidate: generate(prompt, candidate, allow_text=True), 'Thumbnail generation')
+            produce_file(path, lambda candidate: generate(prompt, candidate, allow_text=False), 'Thumbnail generation')
         return
     raise ValueError('IMAGE_BACKEND must be cpu; hosted image inference is disabled')
 

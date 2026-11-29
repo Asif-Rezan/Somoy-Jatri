@@ -17,7 +17,7 @@ INTERVAL = 10
 SHARDS = 20
 FINAL_MIX_GAIN = 2.0
 ASSETS = ('story.json', 'plan.json', 'narration.wav', 'captions.srt', 'duration.json')
-from islamic_content import VISUAL_POLICY
+from islamic_content import VISUAL_POLICY, TopicCatalogExhausted
 DOCUMENTARY_STYLE = ('Respectful Islamic history documentary illustration, realistic materials, '
     'landscape composition, no typography. ' + VISUAL_POLICY)
 
@@ -837,6 +837,14 @@ if __name__ == '__main__':
         'finish': finish, 'upload': upload}
     try:
         actions[command]()
+    except TopicCatalogExhausted:
+        if command != 'stage-story':
+            raise
+        print(json.dumps({'command': command, 'skipped': True, 'reason': 'reviewed_topic_catalog_exhausted'}), flush=True)
+        if os.getenv('GITHUB_OUTPUT'):
+            with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                output.write('skipped=true\n')
+        raise SystemExit(0)
     except Exception as error:
         print(json.dumps({'command': command, 'passed': False, 'error_type': type(error).__name__,
             'http_status': getattr(error, 'http_status', getattr(getattr(error, 'resp', None), 'status', None)),

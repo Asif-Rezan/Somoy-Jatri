@@ -124,6 +124,10 @@ def audit_narration(story, ask, *, first_chapter=1):
         'not_independent_scholarly_verification':True}
 
 
+class TopicCatalogExhausted(ValueError):
+    pass
+
+
 def select_topic(topics, previous, day):
     """Select an unused subject across the full publication history."""
     import datetime
@@ -132,7 +136,7 @@ def select_topic(topics, previous, day):
     used = {item.get('topic_id') for item in history}
     available = [topic for topic in topics if topic['id'] not in used]
     if not available:
-        raise ValueError('No unused sourced topics remain; add reviewed topics before generating another video')
+        raise TopicCatalogExhausted('No unused sourced topics remain; add reviewed topics before generating another video')
     by_id = {topic['id']: topic for topic in topics}
     pillars = {by_id.get(item.get('topic_id'), {}).get('content_pillar') for item in history[-2:]}
     varied = [topic for topic in available if topic.get('content_pillar') not in pillars]

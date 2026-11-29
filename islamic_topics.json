@@ -1216,5 +1216,187 @@
       "unoccupied palace",
       "unlettered map"
     ]
+  },
+  {
+    "id": "quran-asr-time",
+    "kind": "quran",
+    "category": "Quran lessons",
+    "title_angle": "What does Surah Al-Asr teach about time and loss?",
+    "search_phrase": "Surah Al-Asr",
+    "thumbnail_anchor": "hourglass",
+    "thumbnail_visual_story": "An hourglass beside a closed unlettered book, one bright path beyond a dark doorway",
+    "thumbnail_forbidden_terms": [
+      "person",
+      "people",
+      "portrait",
+      "face",
+      "prophet",
+      "angel"
+    ],
+    "sources": [
+      "https://quran.com/al-asr"
+    ],
+    "source_records": [
+      {
+        "id": "s1",
+        "url": "https://quran.com/al-asr",
+        "title": "Surah Al-Asr \u2014 verse translation"
+      }
+    ],
+    "facts": [
+      "Surah Al-Asr is chapter 103 of the Quran.",
+      "The chapter consists of three verses.",
+      "Verse 103:1 opens with an oath by time.",
+      "Verse 103:2 describes humanity as being in loss.",
+      "Verse 103:3 identifies an exception to that loss.",
+      "Faith is included in the exception described in verse 103:3.",
+      "Righteous actions are included in verse 103:3.",
+      "Mutual encouragement to truth and perseverance is included in verse 103:3."
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "source_id": "s1",
+        "text": "Surah Al-Asr is chapter 103 of the Quran."
+      },
+      {
+        "id": "c2",
+        "source_id": "s1",
+        "text": "The chapter consists of three verses."
+      },
+      {
+        "id": "c3",
+        "source_id": "s1",
+        "text": "Verse 103:1 opens with an oath by time."
+      },
+      {
+        "id": "c4",
+        "source_id": "s1",
+        "text": "Verse 103:2 describes humanity as being in loss."
+      },
+      {
+        "id": "c5",
+        "source_id": "s1",
+        "text": "Verse 103:3 identifies an exception to that loss."
+      },
+      {
+        "id": "c6",
+        "source_id": "s1",
+        "text": "Faith is included in the exception described in verse 103:3."
+      },
+      {
+        "id": "c7",
+        "source_id": "s1",
+        "text": "Righteous actions are included in verse 103:3."
+      },
+      {
+        "id": "c8",
+        "source_id": "s1",
+        "text": "Mutual encouragement to truth and perseverance is included in verse 103:3."
+      }
+    ],
+    "hadith": [],
+    "uncertainties": [
+      "Artistic backgrounds are illustrative; they are not records of a specific historical scene."
+    ],
+    "content_pillar": "quran-asr-time",
+    "investigation_question": "What does Surah Al-Asr teach about time and loss?",
+    "visual_palette": [
+      "hourglass",
+      "unlettered book",
+      "doorway",
+      "empty courtyard"
+    ]
+  },
+  {
+    "id": "quran-maun-small-kindness",
+    "kind": "quran",
+    "category": "Quran lessons",
+    "title_angle": "Why do small acts of care matter in Surah Al-Maun?",
+    "search_phrase": "Surah Al-Maun",
+    "thumbnail_anchor": "empty bowl",
+    "thumbnail_visual_story": "An empty bowl and a simple water jug beside a half-open doorway in warm light",
+    "thumbnail_forbidden_terms": [
+      "person",
+      "people",
+      "portrait",
+      "face",
+      "prophet",
+      "angel"
+    ],
+    "sources": [
+      "https://quran.com/al-maun"
+    ],
+    "source_records": [
+      {
+        "id": "s1",
+        "url": "https://quran.com/al-maun",
+        "title": "Surah Al-Maun \u2014 verse translation"
+      }
+    ],
+    "facts": [
+      "Surah Al-Maun is chapter 107 of the Quran.",
+      "The chapter consists of seven verses.",
+      "Verse 107:1 asks about denying the final judgment.",
+      "Verse 107:2 describes harsh treatment of an orphan.",
+      "Verse 107:3 describes failing to encourage feeding the poor.",
+      "Verses 107:4\u20135 warn about heedlessness in prayer.",
+      "Verse 107:6 describes showing off.",
+      "Verse 107:7 describes withholding small forms of assistance."
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "source_id": "s1",
+        "text": "Surah Al-Maun is chapter 107 of the Quran."
+      },
+      {
+        "id": "c2",
+        "source_id": "s1",
+        "text": "The chapter consists of seven verses."
+      },
+      {
+        "id": "c3",
+        "source_id": "s1",
+        "text": "Verse 107:1 asks about denying the final judgment."
+      },
+      {
+        "id": "c4",
+        "source_id": "s1",
+        "text": "Verse 107:2 describes harsh treatment of an orphan."
+      },
+      {
+        "id": "c5",
+        "source_id": "s1",
+        "text": "Verse 107:3 describes failing to encourage feeding the poor."
+      },
+      {
+        "id": "c6",
+        "source_id": "s1",
+        "text": "Verses 107:4\u20135 warn about heedlessness in prayer."
+      },
+      {
+        "id": "c7",
+        "source_id": "s1",
+        "text": "Verse 107:6 describes showing off."
+      },
+      {
+        "id": "c8",
+        "source_id": "s1",
+        "text": "Verse 107:7 describes withholding small forms of assistance."
+      }
+    ],
+    "hadith": [],
+    "uncertainties": [
+      "Artistic backgrounds are illustrative; they are not records of a specific historical scene."
+    ],
+    "content_pillar": "quran-maun-small-kindness",
+    "investigation_question": "Why do small acts of care matter in Surah Al-Maun?",
+    "visual_palette": [
+      "empty bowl",
+      "unlettered book",
+      "doorway",
+      "empty courtyard"
+    ]
   }
 ]

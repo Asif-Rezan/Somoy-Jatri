@@ -84,12 +84,13 @@ def artwork_candidate(prompt, topic):
 
 
 def thumbnail_generation_prompt(visual_story, text):
-    """Ask diffusion for the complete thumbnail, including its exact typography."""
-    return (f'YouTube thumbnail, bold readable text "{text}" on the left, '
-            f'{visual_story.strip().rstrip(".")}. '
-            'One large focal subject, dramatic plausible lighting, strong contrast, '
-            'uncluttered 16:9 composition. Exact English lettering, large bold type, '
-            'phone readable, safe margins. No additional words, logos or people.')
+    """Generate a focal artwork; deterministic typography is added at export."""
+    return (f'YouTube documentary thumbnail artwork, no lettering. {visual_story.strip().rstrip(".")}. '
+            'One large focal object on the right, dramatic plausible lighting, vivid warm highlights and deep cool shadows. '
+            'A revealing detail partially hidden by a doorway or foreground shadow creates a truthful unresolved visual question. '
+            'Keep the left half uncluttered and dark for a large editorial headline added separately. '
+            'No text, logos, people, invented discoveries or miraculous imagery. 16:9 composition.')
+
 
 
 def description_parts(payload, topic):
