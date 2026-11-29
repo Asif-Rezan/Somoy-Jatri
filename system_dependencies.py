@@ -58,7 +58,7 @@ def apt(arguments, seconds, source_options=()):
     # could leave child processes holding the package manager lock on retry.
     subprocess.run(['sudo', 'timeout', '--kill-after=10s', f'{seconds}s',
         'env', 'DEBIAN_FRONTEND=noninteractive', 'apt-get',
-        '-o', 'Acquire::Retries=2', '-o', 'Acquire::http::Timeout=20',
+        '-o', 'Acquire::ForceIPv4=true', '-o', 'Acquire::Retries=2', '-o', 'Acquire::http::Timeout=20',
         '-o', 'Acquire::https::Timeout=20', '-o', 'APT::Update::Error-Mode=any',
         *source_options, *arguments],
         check=True, timeout=seconds + 30)
@@ -77,7 +77,7 @@ def install(packages):
         try:
             source = nullcontext([]) if attempt == 0 else alternate_sources()
             with source as options:
-                apt(['update'], 60, options)
+                apt(['update'], 60 if attempt == 0 else 180, options)
                 # Time limits affect downloads, not half-installed packages.
                 # Keep downloaded archives so failover resumes remaining work.
                 apt(['install', '--download-only', '--yes', '--no-install-recommends', *missing],
@@ -87,7 +87,8 @@ def install(packages):
             if not all(available(package) for package in packages):
                 raise RuntimeError('Required system tools failed verification after installation')
             return
-        except (OSError, subprocess.SubprocessError, RuntimeError):
+        except (OSError, subprocess.SubprocessError, RuntimeError) as error:
+            print('System setup attempt failed: '+type(error).__name__+'; exit='+str(getattr(error,'returncode',None))+'; timeout='+str(getattr(error,'timeout',None)),flush=True)
             if attempt == 1:
                 raise RuntimeError('System dependency setup failed on both runner and official Ubuntu mirrors; '
                                    'no media was generated on this runner') from None

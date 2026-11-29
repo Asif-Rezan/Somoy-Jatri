@@ -69,6 +69,7 @@ class SystemDependencyTests(unittest.TestCase):
         command = run.call_args.args[0]
         self.assertEqual(command[:4], ['sudo', 'timeout', '--kill-after=10s', '180s'])
         self.assertIn('DEBIAN_FRONTEND=noninteractive', command)
+        self.assertIn('Acquire::ForceIPv4=true', command)
         self.assertEqual(run.call_args.kwargs['timeout'], 210)
         self.assertTrue(run.call_args.kwargs['check'])
 
