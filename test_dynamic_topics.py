@@ -32,3 +32,16 @@ class ResearchTests(unittest.TestCase):
         from video_packaging import description_parts
         with self.assertRaisesRegex(ValueError,'static fallback disabled'):
             description_parts({'description_intro':'Too short','description_details':'Too short'},{'id':'ai-generated','search_phrase':'Fresh subject'})
+    def test_safe_redirects_are_followed_and_external_redirects_blocked(self):
+        from unittest.mock import MagicMock
+        def response(status,location=None):
+            result=MagicMock();result.__enter__.return_value=result
+            result.status_code=status;result.headers={'Location':location} if location else {}
+            result.iter_content.return_value=[b'<main>'+b'Verified English source text. '*30+b'</main>']
+            return result
+        with patch.object(d.requests,'get',side_effect=[response(301,'/en/al-asr'),response(200)]) as get:
+            self.assertIn('Verified English',d.source_text('https://www.quran.com/al-asr'))
+            self.assertEqual(get.call_args_list[1].args[0],'https://quran.com/en/al-asr')
+        with patch.object(d.requests,'get',return_value=response(302,'http://127.0.0.1/')) as get,self.assertRaises(ValueError):
+            d.source_text('https://quran.com/al-asr')
+        self.assertEqual(get.call_count,1)
