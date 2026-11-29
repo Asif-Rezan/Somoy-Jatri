@@ -45,3 +45,16 @@ class ResearchTests(unittest.TestCase):
         with patch.object(d.requests,'get',return_value=response(302,'http://127.0.0.1/')) as get,self.assertRaises(ValueError):
             d.source_text('https://quran.com/al-asr')
         self.assertEqual(get.call_count,1)
+
+    def test_metadata_repair_keeps_verified_claims(self):
+        packet=self.packet();claims=copy.deepcopy(packet['claims'])
+        packet['search_phrase']='x'*70
+        answers=iter([{'search_phrase':'Evidence about time','thumbnail_anchor':'hourglass','thumbnail_visual_story':'An hourglass glowing on the right beside a closed book'}])
+        d.repair_metadata(lambda *args:next(answers),packet)
+        self.assertEqual(d.metadata_errors(packet),[])
+        self.assertEqual(packet['claims'],claims)
+
+    def test_metadata_repair_is_bounded_and_reports_failed_constraint(self):
+        packet=self.packet();packet['thumbnail_anchor']='missing object'
+        with self.assertRaisesRegex(ValueError,'exact thumbnail_anchor'):
+            d.repair_metadata(lambda *args:{k:packet[k] for k in d.METADATA['properties']},packet)

@@ -844,7 +844,8 @@ if __name__ == '__main__':
         if os.getenv('GITHUB_OUTPUT'):
             with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
                 output.write('skipped=true\n')
-        raise SystemExit(0)
+        print('::error::AI research exhausted its verified topic attempts; generation did not complete.', flush=True)
+        raise SystemExit(1)
     except Exception as error:
         print(json.dumps({'command': command, 'passed': False, 'error_type': type(error).__name__,
             'http_status': getattr(error, 'http_status', getattr(getattr(error, 'resp', None), 'status', None)),
