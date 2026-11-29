@@ -8,6 +8,12 @@ import workflow as w
 
 
 class ContentTests(unittest.TestCase):
+    def setUp(self):
+        import islamic_content
+        research=patch('dynamic_topics.generate_topic',return_value=islamic_content.catalog()[0])
+        research.start()
+        self.addCleanup(research.stop)
+
     def fixture(self):
         return json.loads(Path('sample-story.json').read_text())
 

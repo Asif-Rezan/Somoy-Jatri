@@ -9,6 +9,12 @@ import long_video as lv
 
 
 class StoryCheckpointTests(unittest.TestCase):
+    def setUp(self):
+        import islamic_content
+        research=patch('dynamic_topics.generate_topic',return_value=islamic_content.catalog()[0])
+        research.start()
+        self.addCleanup(research.stop)
+
     def test_resume_saved_story_does_not_generate_another_episode(self):
         story = json.loads(Path('sample-story.json').read_text())
         store = MagicMock()

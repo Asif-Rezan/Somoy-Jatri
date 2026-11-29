@@ -126,6 +126,8 @@ free CPU default and does not guarantee correct spelling or high CTR. Review rea
 outputs for lettering quality; SEO metadata is subject-specific, not a guarantee
 of search traffic. Existing checkpointed scripts keep their topic until a fresh run.
 
-## Islamic topics and duplicate protection
+## AI-generated Islamic episodes
 
-Daily generation uses the sourced Islamic catalog (`islamic_topics.json`), including Quran lessons, hadith meanings and Islamic history. Religious text is paraphrased from referenced evidence; illustrative backgrounds follow each scene and exclude religious figure depictions. Full publication history is checked during selection and again before upload. Used topic IDs are never automatically recycled. When all reviewed topics have been used, generation stops before rendering/upload; add new sourced topics to continue. Keep the existing Drive history and upload receipts for this protection to remain effective.
+Production calls the local AI model to propose a new subject, question and source URLs for every episode. `dynamic_topics.py` retrieves approved HTTPS publishers, extracts evidence, verifies exact evidence excerpts and reviews the generated claims before script generation. The AI generates the topic, script, title, description, tags and thumbnail concept/question. Typography is rendered deterministically for readability. The JSON catalog is retained only for legacy tests and fixtures; it does not select production topics.
+
+Full publication history is checked before rendering and upload. Keep Drive history and upload receipts. Four unsuccessful research attempts skip the run safely without publishing unsupported content or reusing an old topic. Research checkpoints preserve a verified topic when the same run resumes. AI-generated metadata that fails validation is regenerated rather than replaced with curated title or description text.

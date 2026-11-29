@@ -101,6 +101,8 @@ def description_parts(payload, topic):
     # Sensational claims must be rejected, even if another constraint also fails.
     if CLICKBAIT.search(intro) or CLICKBAIT.search(details):
         raise ValueError('Description contains prohibited clickbait')
+    if topic.get('id','').startswith('ai-') and (PRODUCTION_DETAILS.search(intro+' '+details) or not 80 <= len(intro) <= 400 or not 80 <= len(details) <= 800 or keyword.casefold() not in intro.casefold()):
+        raise ValueError('AI metadata requires regeneration; static fallback disabled')
     if (PRODUCTION_DETAILS.search(intro) or not 80 <= len(intro) <= 400 or keyword.casefold() not in
             re.split(r'(?<=[.!?])\s', intro, maxsplit=1)[0].casefold()):
         intro = (f'{keyword}: a sourced English documentary exploring evidence and meaning, '
@@ -162,7 +164,7 @@ def choose_package(story, topic, payload):
         score += 1 if '?' in title else 0
         score += 2 if len(hook_words) <= 4 else 0
         score += 1 if any(word in text.casefold() for word in topic['thumbnail_anchor'].casefold().split()) else 0
-        visual_story = topic['thumbnail_visual_story'].strip().rstrip('.')
+        visual_story = (prompt if topic.get('id','').startswith('ai-') else topic['thumbnail_visual_story']).strip().rstrip('.')
         # Keep exact lettering and the curated visual anchor ahead of style instructions.
         artwork_prompt = thumbnail_generation_prompt(visual_story, text)
         valid.append((score, {'title': title, 'thumbnail_text': text, 'thumbnail_prompt': artwork_prompt}))
@@ -174,7 +176,7 @@ def choose_package(story, topic, payload):
     relevant_text = ' '.join([keyword, topic['category']] + topic.get('facts', []))
     relevant_stems = {word[:5] for word in re.findall(r'[a-z]{5,}', relevant_text.casefold())
                       if word not in {'history', 'ancient', 'historical', 'documentary', 'archaeology'}}
-    base_tags = [keyword, topic['category'], 'Islamic history' if topic.get('kind') == 'history' else 'hadith explained', 'Islamic documentary', 'Somoy Jatri']
+    base_tags = [keyword, topic['category'], 'Islamic history' if topic.get('kind') == 'history' else ('Quran explained' if topic.get('kind')=='quran' else 'hadith explained'), 'Islamic documentary', 'Somoy Jatri']
     if 'archaeolog' in topic['category'].casefold() or 'ancient structure' in topic['category'].casefold():
         base_tags.append('archaeology')
     tags = []
@@ -193,7 +195,7 @@ def choose_package(story, topic, payload):
         notes = source_notes(topic)
     else:
         notes = 'Sources: ' + ' '.join(topic.get('sources', []))
-    description = f'{intro}\n\n{details}\n\nExplore Islamic history and hadith with Somoy Jatri. Subscribe for more sourced documentaries.\n\n{notes}'
+    description = (f'{intro}\n\n{details}\n\n{notes}' if topic.get('id','').startswith('ai-') else f'{intro}\n\n{details}\n\nExplore Islamic history and hadith with Somoy Jatri. Subscribe for more sourced documentaries.\n\n{notes}')
     if len(description) > 4500:
         raise ValueError('Video description exceeds upload budget')
     story.update(best, description=description, tags=tags, search_phrase=keyword,
@@ -272,7 +274,7 @@ no unrelated trend tags, hashtags, or keyword stuffing. Return only the requeste
         retry_marker=f'\nMetadata repair attempt {attempt+1} of 3.' if attempt else ''
         result = ask(prompt + feedback + retry_marker, 2600, schema)
         try:
-            return choose_package(story, topic, repair_title_format(result,topic))
+            return choose_package(story, topic, result if topic.get('id','').startswith('ai-') else repair_title_format(result,topic))
         except ValueError as error:
             print(json.dumps({'check': 'Islamic packaging', 'attempt': attempt+1,
                               'passed': False, 'reason': str(error)}), flush=True)

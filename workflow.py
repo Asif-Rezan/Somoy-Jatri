@@ -176,11 +176,10 @@ def make_story(day, previous, checkpoint=None):
         if checkpoint is not None:
             checkpoint.save(key, value)
         return value
-    from islamic_content import catalog, CONTENT_POLICY, VISUAL_POLICY, CTA, SourceGroundingError, audit_narration
-    from history_coverage import CTA as HISTORY_CTA, catalog as history_catalog, package as history_package
-    from islamic_content import select_topic
-    topics = catalog() if os.getenv('CONTENT_TYPE', 'islamic-documentary') == 'islamic-documentary' else (history_catalog() if os.getenv('HISTORY_COVERAGE') == 'true' else catalog())
-    topic = select_topic(topics, previous, day)
+    from islamic_content import CONTENT_POLICY, VISUAL_POLICY, CTA, SourceGroundingError, audit_narration
+    from history_coverage import CTA as HISTORY_CTA, package as history_package
+    from dynamic_topics import generate_topic
+    topic = generate_topic(ask, previous, day, checkpoint)
     coverage = bool(topic.get('history_subject'))
     documentary = 'history documentary' if coverage else 'Islamic documentary'
     structure = (

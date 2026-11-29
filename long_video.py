@@ -840,7 +840,7 @@ if __name__ == '__main__':
     except TopicCatalogExhausted:
         if command != 'stage-story':
             raise
-        print(json.dumps({'command': command, 'skipped': True, 'reason': 'reviewed_topic_catalog_exhausted'}), flush=True)
+        print(json.dumps({'command': command, 'skipped': True, 'reason': 'no_verified_fresh_topic'}), flush=True)
         if os.getenv('GITHUB_OUTPUT'):
             with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
                 output.write('skipped=true\n')
