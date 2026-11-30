@@ -13,6 +13,7 @@ from story_cpu import MODEL_ID, request_story
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--story',action='store_true',help='Also generate and validate all twenty chapters locally')
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
     def ask(prompt,limit,schema):
@@ -29,10 +30,30 @@ def main():
             path.write_text(json.dumps(value))
         Draft202012Validator(schema).validate(value)
         return value
-    topic=generate_topic(ask,[],dt.datetime.now(ZoneInfo('Asia/Dhaka')).date().isoformat())
+    day=dt.datetime.now(ZoneInfo('Asia/Dhaka')).date().isoformat()
+    saved=args.output/'verified-topic.json'
+    if args.story and saved.exists():
+        from islamic_content import validate_topic
+        topic=validate_topic(json.loads(saved.read_text()))
+    else:topic=generate_topic(ask,[],day)
     (args.output/'verified-topic.json').write_text(json.dumps(topic,indent=2))
     print(json.dumps({'live_research_passed':True,'claims':len(topic['claims']),
         'sources':len(topic['sources']),'topic_id':topic['id']}),flush=True)
+
+    if args.story:
+        import workflow
+        class Checkpoint:
+            def load(self,key,default):
+                if key=='dynamic-topic.json':return topic
+                path=args.output/key
+                return json.loads(path.read_text()) if path.exists() else default
+            def save(self,key,value):
+                path=args.output/key;path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_text(json.dumps(value))
+        story=workflow.make_story(day,[],checkpoint=Checkpoint())
+        (args.output/'validated-story.json').write_text(json.dumps(story,indent=2))
+        print(json.dumps({'live_story_passed':True,'chapters':len(story['scenes']),
+            'words':sum(len(scene['narration'].split()) for scene in story['scenes'])}),flush=True)
 
 
 if __name__=='__main__':main()

@@ -11,7 +11,7 @@ class ResearchTests(unittest.TestCase):
     def test_model_generates_topic_from_retrieved_evidence(self):
         packet=self.packet();text=' '.join(c['evidence_quote'] for c in packet['claims'])
         with patch.object(d,'source_text',return_value=text),patch.object(d,'research_packet',return_value=packet):
-            answers=iter([self.proposal(),self.proposal(),{'approved':True,'issues':''}])
+            answers=iter([self.proposal(),{'approved':True,'issues':''}])
             topic=d.generate_topic(lambda *args:next(answers),[],'2026-11-29')
         self.assertTrue(topic['id'].startswith('ai-'))
         self.assertEqual(len(topic['claims']),12)
@@ -73,6 +73,7 @@ class ResearchTests(unittest.TestCase):
         def ask(prompt,budget,schema):
             nonlocal count
             calls.append((len(prompt),budget))
+            if 'subject' in schema['properties']:return self.proposal()
             if 'claims' in schema['properties']:
                 count+=1
                 return {'claims':[{'text':f'A distinct supported claim {count} number {i}', 'evidence_id':schema['properties']['claims']['items']['properties']['evidence_id']['enum'][i]} for i in range(schema['properties']['claims']['minItems'])]}
@@ -80,7 +81,7 @@ class ResearchTests(unittest.TestCase):
         packet=d.research_packet(ask,self.proposal(),[{'id':f's{i}','text':source} for i in range(3)])
         self.assertEqual(len(packet['claims']),12)
         self.assertTrue(all(c['evidence_quote'] in source for c in packet['claims']))
-        self.assertEqual(len(calls),4)
+        self.assertEqual(len(calls),5)
         self.assertTrue(all(length<16000 and budget<=1400 for length,budget in calls))
 
     def test_invalid_evidence_ids_are_retried_without_accepting_invented_quotes(self):
@@ -139,6 +140,7 @@ class ResearchTests(unittest.TestCase):
         seen=[]
         def ask(prompt,budget,schema):
             fields=schema['properties']
+            if 'subject' in fields:return self.proposal()
             if 'claims' not in fields:return {k:v for k,v in self.packet().items() if k!='claims'}
             ids=fields['claims']['items']['properties']['evidence_id']['enum']
             count=fields['claims']['minItems']
@@ -180,11 +182,20 @@ class ResearchTests(unittest.TestCase):
         self.assertIn('33:19',text)
         self.assertNotIn('Sign in',text)
 
-    def test_final_topic_is_chosen_from_retrieved_evidence_before_packaging(self):
-        packet=self.packet();source=' '.join(c['evidence_quote'] for c in packet['claims'])
-        seed=self.proposal();final={'subject':'An evidence-grounded new subject','question':'What do the sources establish?','kind':'quran'}
-        answers=iter([seed,final,{'approved':True,'issues':''}])
-        with patch.object(d,'source_text',return_value=source),patch.object(d,'research_packet',return_value=packet) as research:
-            result=d.generate_topic(lambda *args:next(answers),[],'2026-11-30')
-        self.assertEqual(research.call_args.args[1]['subject'],final['subject'])
-        self.assertTrue(result['id'].startswith('ai-'))
+    def test_final_topic_is_chosen_from_extracted_evidence_before_packaging(self):
+        source=' '.join('A supported documented fact number '+str(i)+'.' for i in range(30))
+        seed=self.proposal();count=0
+        def ask(prompt,budget,schema):
+            nonlocal count
+            if 'claims' in schema['properties']:
+                self.assertNotIn(seed['subject'],prompt)
+                count+=1
+                ids=schema['properties']['claims']['items']['properties']['evidence_id']['enum']
+                return {'claims':[{'text':'A supported documented factual claim for '+key,'evidence_id':key} for key in ids[:4]]}
+            if 'subject' in schema['properties']:
+                self.assertEqual(count,3)
+                self.assertIn('evidence_quote',prompt)
+                return {'subject':'An evidence-grounded new subject','question':'What do the sources establish?','kind':'quran'}
+            return {k:v for k,v in self.packet().items() if k!='claims'}
+        d.research_packet(ask,seed,[{'id':'s1','text':source}])
+        self.assertEqual(seed['subject'],'An evidence-grounded new subject')
