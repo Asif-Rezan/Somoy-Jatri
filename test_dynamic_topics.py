@@ -81,6 +81,8 @@ class ResearchTests(unittest.TestCase):
         packet=d.research_packet(ask,self.proposal(),[{'id':f's{i}','text':source} for i in range(3)])
         self.assertEqual(len(packet['claims']),12)
         self.assertTrue(all(c['evidence_quote'] in source for c in packet['claims']))
+        self.assertTrue(all(c['text']==c['evidence_quote'] for c in packet['claims']))
+        self.assertNotIn('A distinct supported claim',str(packet['claims']))
         self.assertEqual(len(calls),5)
         self.assertTrue(all(length<16000 and budget<=1400 for length,budget in calls))
 

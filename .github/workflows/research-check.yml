@@ -17,6 +17,9 @@ on:
       - research_check.py
       - requirements-story.txt
       - .github/workflows/research-check.yml
+concurrency:
+  group: live-research-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
