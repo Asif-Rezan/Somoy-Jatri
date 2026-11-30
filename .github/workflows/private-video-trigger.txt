@@ -1,1 +1,1 @@
-Full generation after bounded AI metadata repair: 2026-11-29T12:09:32.757351+00:00
+Full generation after source-grounded batch research and cache-safe metadata retries: 2026-11-30T04:45:52.748933+00:00

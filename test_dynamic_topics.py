@@ -10,8 +10,8 @@ class ResearchTests(unittest.TestCase):
                 'claims':[{'text':f'Supported test claim {i}','source_id':'s1','evidence_quote':f'Exact retrieved evidence statement number {i}.'} for i in range(12)]}
     def test_model_generates_topic_from_retrieved_evidence(self):
         packet=self.packet();text=' '.join(c['evidence_quote'] for c in packet['claims'])
-        with patch.object(d,'source_text',return_value=text):
-            answers=iter([self.proposal(),packet,{'approved':True,'issues':''}])
+        with patch.object(d,'source_text',return_value=text),patch.object(d,'research_packet',return_value=packet):
+            answers=iter([self.proposal(),{'approved':True,'issues':''}])
             topic=d.generate_topic(lambda *args:next(answers),[],'2026-11-29')
         self.assertTrue(topic['id'].startswith('ai-'))
         self.assertEqual(len(topic['claims']),12)
@@ -21,7 +21,7 @@ class ResearchTests(unittest.TestCase):
         def ask(prompt,budget,schema):
             calls.append(budget)
             return self.proposal() if budget==1200 else copy.deepcopy(self.packet())
-        with patch.object(d,'source_text',return_value='Unrelated retrieved source text.'),self.assertRaises(d.TopicCatalogExhausted):
+        with patch.object(d,'source_text',return_value='Unrelated retrieved source text.'),patch.object(d,'research_packet',return_value=self.packet()),self.assertRaises(d.TopicCatalogExhausted):
             d.generate_topic(ask,[],'2026-11-29')
         self.assertEqual(calls.count(1200),4)
     def test_untrusted_source_destinations_are_never_requested(self):
@@ -58,3 +58,78 @@ class ResearchTests(unittest.TestCase):
         packet=self.packet();packet['thumbnail_anchor']='missing object'
         with self.assertRaisesRegex(ValueError,'exact thumbnail_anchor'):
             d.repair_metadata(lambda *args:{k:packet[k] for k in d.METADATA['properties']},packet)
+
+    def test_repair_prompts_change_even_when_model_repeats_invalid_output(self):
+        packet=self.packet();packet['thumbnail_anchor']='missing object';prompts=[]
+        def ask(prompt,*args):
+            prompts.append(prompt)
+            return {k:packet[k] for k in d.METADATA['properties']}
+        with self.assertRaises(ValueError):d.repair_metadata(ask,packet)
+        self.assertEqual(len(set(prompts)),3)
+
+    def test_batched_research_uses_retrieved_excerpts_and_bounded_prompts(self):
+        source=' '.join('Verified source statement number '+str(i)+' about this historical subject.' for i in range(35))
+        calls=[];count=0
+        def ask(prompt,budget,schema):
+            nonlocal count
+            calls.append((len(prompt),budget))
+            if 'claims' in schema['properties']:
+                count+=1
+                return {'claims':[{'text':f'A distinct supported claim {count} number {i}', 'evidence_id':'e'+str(i+1)} for i in range(4)]}
+            return {k:v for k,v in self.packet().items() if k!='claims'}
+        packet=d.research_packet(ask,self.proposal(),[{'id':f's{i}','text':source} for i in range(3)])
+        self.assertEqual(len(packet['claims']),12)
+        self.assertTrue(all(c['evidence_quote'] in source for c in packet['claims']))
+        self.assertEqual(len(calls),4)
+        self.assertTrue(all(length<16000 and budget<=1400 for length,budget in calls))
+
+    def test_invalid_evidence_ids_are_retried_without_accepting_invented_quotes(self):
+        text=' '.join('A documented historical statement number '+str(i)+'.' for i in range(10))
+        calls=[]
+        def ask(prompt,*args):
+            calls.append(prompt)
+            return {'claims':[{'text':'This claim cannot be traced to a source.', 'evidence_id':'invented'}]*4}
+        with self.assertRaisesRegex(ValueError,'Evidence extraction failed'):
+            d.research_packet(ask,self.proposal(),[{'id':'s1','text':text}])
+        self.assertEqual(len(set(calls)),3)
+
+    def test_source_network_retry_only_for_transient_failures(self):
+        from unittest.mock import MagicMock
+        unavailable=MagicMock(status_code=503);ready=MagicMock(status_code=200)
+        with patch.object(d.requests,'get',side_effect=[d.requests.Timeout(),unavailable,ready]) as get,patch.object(d.time,'sleep'):
+            self.assertIs(d.request_source('https://quran.com/103'),ready)
+        self.assertEqual(get.call_count,3);unavailable.close.assert_called_once()
+        missing=MagicMock(status_code=404)
+        with patch.object(d.requests,'get',return_value=missing) as get:
+            self.assertIs(d.request_source('https://quran.com/103'),missing)
+        self.assertEqual(get.call_count,1)
+
+    def test_metadata_grammar_requires_original_anchor_and_bounds_visual_length(self):
+        packet=self.packet();packet['thumbnail_visual_story']='A different visual without the subject'
+        def ask(prompt,budget,schema):
+            self.assertEqual(schema['properties']['thumbnail_anchor']['enum'],['hourglass'])
+            pattern=schema['properties']['thumbnail_visual_story']['pattern']
+            import re
+            self.assertIsNone(re.fullmatch(pattern,'A scene without the required object'))
+            self.assertIsNone(re.fullmatch(pattern,'x'*66+'hourglass'))
+            return {k:self.packet()[k] for k in d.METADATA['properties']}
+        d.repair_metadata(ask,packet)
+        self.assertEqual(d.metadata_errors(packet),[])
+
+    def test_full_topic_path_uses_batched_research_and_evidence_review(self):
+        text=' '.join('Retrieved evidence number '+str(i)+' describes a documented teaching.' for i in range(30))
+        batch=0
+        def ask(prompt,budget,schema):
+            nonlocal batch
+            fields=schema['properties']
+            if 'subject' in fields:return self.proposal()
+            if 'approved' in fields:return {'approved':True,'issues':''}
+            if 'claims' in fields:
+                batch+=1
+                return {'claims':[{'text':f'Distinct supported teaching in batch {batch}, item {i}', 'evidence_id':'e'+str(i+1)} for i in range(4)]}
+            return {k:v for k,v in self.packet().items() if k!='claims'}
+        with patch.object(d,'source_text',return_value=text):
+            result=d.generate_topic(ask,[],'2026-11-30')
+        self.assertEqual(batch,3)
+        self.assertEqual(len(result['claims']),12)
+        self.assertEqual(result['source_records'][0]['url'],'https://quran.com/103')
