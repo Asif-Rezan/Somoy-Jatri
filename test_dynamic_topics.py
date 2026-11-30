@@ -75,7 +75,7 @@ class ResearchTests(unittest.TestCase):
             calls.append((len(prompt),budget))
             if 'claims' in schema['properties']:
                 count+=1
-                return {'claims':[{'text':f'A distinct supported claim {count} number {i}', 'evidence_id':'e'+str(i+1)} for i in range(4)]}
+                return {'claims':[{'text':f'A distinct supported claim {count} number {i}', 'evidence_id':schema['properties']['claims']['items']['properties']['evidence_id']['enum'][i]} for i in range(schema['properties']['claims']['minItems'])]}
             return {k:v for k,v in self.packet().items() if k!='claims'}
         packet=d.research_packet(ask,self.proposal(),[{'id':f's{i}','text':source} for i in range(3)])
         self.assertEqual(len(packet['claims']),12)
@@ -89,7 +89,7 @@ class ResearchTests(unittest.TestCase):
         def ask(prompt,*args):
             calls.append(prompt)
             return {'claims':[{'text':'This claim cannot be traced to a source.', 'evidence_id':'invented'}]*4}
-        with self.assertRaisesRegex(ValueError,'Evidence extraction failed'):
+        with self.assertRaisesRegex(ValueError,'Insufficient distinct sourced claims'):
             d.research_packet(ask,self.proposal(),[{'id':'s1','text':text}])
         self.assertEqual(len(set(calls)),3)
 
@@ -126,10 +126,43 @@ class ResearchTests(unittest.TestCase):
             if 'approved' in fields:return {'approved':True,'issues':''}
             if 'claims' in fields:
                 batch+=1
-                return {'claims':[{'text':f'Distinct supported teaching in batch {batch}, item {i}', 'evidence_id':'e'+str(i+1)} for i in range(4)]}
+                return {'claims':[{'text':f'Distinct supported teaching in batch {batch}, item {i}', 'evidence_id':schema['properties']['claims']['items']['properties']['evidence_id']['enum'][i]} for i in range(schema['properties']['claims']['minItems'])]}
             return {k:v for k,v in self.packet().items() if k!='claims'}
         with patch.object(d,'source_text',return_value=text):
             result=d.generate_topic(ask,[],'2026-11-30')
         self.assertEqual(batch,3)
         self.assertEqual(len(result['claims']),12)
         self.assertEqual(result['source_records'][0]['url'],'https://quran.com/103')
+
+    def test_repeated_batch_retains_valid_claim_and_excludes_consumed_evidence(self):
+        text=' '.join('Distinct retrieved evidence about historical event number '+str(i)+'.' for i in range(30))
+        seen=[]
+        def ask(prompt,budget,schema):
+            fields=schema['properties']
+            if 'claims' not in fields:return {k:v for k,v in self.packet().items() if k!='claims'}
+            ids=fields['claims']['items']['properties']['evidence_id']['enum']
+            count=fields['claims']['minItems']
+            if not seen:
+                seen.append(ids[:]);return {'claims':[{'text':'A repeated but supported historical claim.', 'evidence_id':ids[0]}]*count}
+            self.assertNotIn(seen[0][0],ids)
+            seen.append(ids[:])
+            return {'claims':[{'text':'A new supported historical claim for '+key, 'evidence_id':key} for key in ids[:count]]}
+        result=d.research_packet(ask,self.proposal(),[{'id':'s1','text':text}])
+        self.assertEqual(len(result['claims']),12)
+        self.assertEqual(len({c['evidence_quote'] for c in result['claims']}),12)
+        self.assertEqual(len(seen),4)
+
+    def test_source_reader_prefers_article_body_over_navigation_and_footer(self):
+        from unittest.mock import MagicMock
+        body='Documented event in the Islamic historical record. '*20
+        response=MagicMock();response.__enter__.return_value=response;response.status_code=200
+        response.iter_content.return_value=[('<nav>Unrelated navigation</nav><main>'+body+'</main><footer>Donation and signup claims</footer>').encode()]
+        with patch.object(d.requests,'get',return_value=response):text=d.source_text('https://quran.com/12')
+        self.assertIn('Documented event',text)
+        self.assertNotIn('navigation',text)
+        self.assertNotIn('Donation',text)
+
+    def test_duplicate_source_excerpts_are_not_counted_as_new_evidence(self):
+        text=' '.join('Unique historical evidence number '+str(i)+'.' for i in range(12))
+        excerpts=d.evidence_excerpts([{'id':'s1','text':text},{'id':'s2','text':text}])
+        self.assertEqual(len(excerpts),12)

@@ -1,0 +1,39 @@
+name: Live AI research integration check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - dynamic_topics.py
+      - story_cpu.py
+      - research_check.py
+      - requirements-story.txt
+      - .github/workflows/research-check.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - dynamic_topics.py
+      - story_cpu.py
+      - research_check.py
+      - requirements-story.txt
+      - .github/workflows/research-check.yml
+permissions:
+  contents: read
+jobs:
+  live-research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OMP_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install production text runtime
+        run: pip install -r requirements.txt -r requirements-story.txt
+      - name: Exercise real Qwen, live source pages and complete topic validation
+        run: python -u research_check.py --output "$RUNNER_TEMP/live-research"
