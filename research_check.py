@@ -16,6 +16,18 @@ def main():
     parser.add_argument('--story',action='store_true',help='Also generate and validate all twenty chapters locally')
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
+    # This exercises llama.cpp's actual regex converter, not just JSON Schema.
+    from llama_cpp import LlamaGrammar
+    from dynamic_topics import repair_metadata
+    for anchor in ['hourglass','heart sealed',"king's seal",'bronze-key','old (book)']:
+        packet={'search_phrase':'A valid short search','thumbnail_anchor':anchor,
+            'thumbnail_visual_story':'An unrelated visual that requires correction'}
+        def compile_grammar(prompt,limit,schema):
+            LlamaGrammar.from_json_schema(json.dumps(schema),verbose=False)
+            return {'search_phrase':'A valid short search','thumbnail_anchor':anchor,
+                'thumbnail_visual_story':anchor+' beside an unlettered book in warm light'}
+        repair_metadata(compile_grammar,packet)
+    print(json.dumps({'check':'live_metadata_grammar','passed':True,'cases':5}),flush=True)
     def ask(prompt,limit,schema):
         payload={'model':MODEL_ID,'messages':[{'role':'user','content':prompt}],
             'response_format':{'type':'json_schema','json_schema':{'name':'research_check','strict':True,'schema':schema}},

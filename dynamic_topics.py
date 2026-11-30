@@ -104,6 +104,7 @@ def metadata_errors(packet):
     if not 3 <= len(packet['search_phrase']) <= 40:errors.append('search_phrase must be 3–40 characters')
     if not 25 <= len(packet['thumbnail_visual_story']) <= 180:errors.append('thumbnail_visual_story must be 25–180 characters')
     if not 1 <= len(packet['thumbnail_anchor'].split()) <= 4:errors.append('thumbnail_anchor must be 1–4 words')
+    if not packet['thumbnail_anchor'].isprintable() or not 1 <= len(packet['thumbnail_anchor']) <= 40:errors.append('thumbnail_anchor must contain 1–40 printable characters')
     if packet['thumbnail_anchor'].lower() not in packet['thumbnail_visual_story'].lower():errors.append('visual story must include the exact thumbnail_anchor')
     return errors
 
@@ -115,10 +116,10 @@ def repair_metadata(ask,packet):
         print(json.dumps({'check':'topic_metadata_retry','attempt':attempt+1,'constraints':errors}),flush=True)
         schema=json.loads(json.dumps(METADATA))
         anchor=packet['thumbnail_anchor']
-        if 1 <= len(anchor.split()) <= 4 and 1 <= len(anchor) <= 40:
+        if anchor.isprintable() and 1 <= len(anchor.split()) <= 4 and 1 <= len(anchor) <= 40:
             # llama.cpp uses pattern before maxLength: bound both sides in the pattern.
             schema['properties']['thumbnail_anchor']={'type':'string','enum':[anchor]}
-            schema['properties']['thumbnail_visual_story']['pattern']='^.{0,65}'+re.escape(anchor)+'.{0,65}$'
+            schema['properties']['thumbnail_visual_story']['pattern']='^.{0,65}'+''.join('\\'+char if char in r'\.^$|?*+()[]{}' else char for char in anchor)+'.{0,65}$'
         revised=ask('Rewrite only these three visual packaging fields for the same subject. '
             'Return concise original wording. Fix these constraints: '+json.dumps(errors)+
             '. Include the anchor verbatim in the visual story. No people or sacred lettering. '+

@@ -199,3 +199,15 @@ class ResearchTests(unittest.TestCase):
             return {k:v for k,v in self.packet().items() if k!='claims'}
         d.research_packet(ask,seed,[{'id':'s1','text':source}])
         self.assertEqual(seed['subject'],'An evidence-grounded new subject')
+
+    def test_metadata_regex_escapes_metacharacters_without_escaping_spaces(self):
+        import re
+        for anchor in ['heart sealed','bronze-key','old (book)']:
+            packet=self.packet();packet['thumbnail_anchor']=anchor
+            def ask(prompt,budget,schema):
+                pattern=schema['properties']['thumbnail_visual_story']['pattern']
+                self.assertNotIn(r'\ ',pattern)
+                self.assertIsNotNone(re.fullmatch(pattern,anchor+' beside a book'))
+                return {'search_phrase':'An evidence grounded subject','thumbnail_anchor':anchor,
+                    'thumbnail_visual_story':anchor+' beside an unlettered book in warm light'}
+            d.repair_metadata(ask,packet)
