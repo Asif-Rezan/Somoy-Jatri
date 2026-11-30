@@ -11,7 +11,7 @@ class ResearchTests(unittest.TestCase):
     def test_model_generates_topic_from_retrieved_evidence(self):
         packet=self.packet();text=' '.join(c['evidence_quote'] for c in packet['claims'])
         with patch.object(d,'source_text',return_value=text),patch.object(d,'research_packet',return_value=packet):
-            answers=iter([self.proposal(),{'approved':True,'issues':''}])
+            answers=iter([self.proposal(),self.proposal(),{'approved':True,'issues':''}])
             topic=d.generate_topic(lambda *args:next(answers),[],'2026-11-29')
         self.assertTrue(topic['id'].startswith('ai-'))
         self.assertEqual(len(topic['claims']),12)
@@ -132,7 +132,7 @@ class ResearchTests(unittest.TestCase):
             result=d.generate_topic(ask,[],'2026-11-30')
         self.assertEqual(batch,3)
         self.assertEqual(len(result['claims']),12)
-        self.assertEqual(result['source_records'][0]['url'],'https://quran.com/103')
+        self.assertEqual(result['source_records'][0]['url'],d.canonical_source_url('https://quran.com/103'))
 
     def test_repeated_batch_retains_valid_claim_and_excludes_consumed_evidence(self):
         text=' '.join('Distinct retrieved evidence about historical event number '+str(i)+'.' for i in range(30))
@@ -166,3 +166,25 @@ class ResearchTests(unittest.TestCase):
         text=' '.join('Unique historical evidence number '+str(i)+'.' for i in range(12))
         excerpts=d.evidence_excerpts([{'id':'s1','text':text},{'id':'s2','text':text}])
         self.assertEqual(len(excerpts),12)
+
+    def test_quran_numeric_reference_uses_publisher_full_chapter_api(self):
+        from unittest.mock import MagicMock
+        url=d.canonical_source_url('https://quran.com/33:4')
+        self.assertEqual(url,'https://api.quran.com/api/v4/quran/translations/20?chapter_number=33&fields=verse_key')
+        self.assertEqual(d.canonical_source_url('https://quran.com.evil.test/33'),'https://quran.com.evil.test/33')
+        payload={'translations':[{'verse_key':f'33:{i}','text':f'A complete translated source statement number {i}.'} for i in range(1,20)]}
+        import json
+        response=MagicMock();response.__enter__.return_value=response;response.status_code=200
+        response.iter_content.return_value=[json.dumps(payload).encode()]
+        with patch.object(d.requests,'get',return_value=response):text=d.source_text(url)
+        self.assertIn('33:19',text)
+        self.assertNotIn('Sign in',text)
+
+    def test_final_topic_is_chosen_from_retrieved_evidence_before_packaging(self):
+        packet=self.packet();source=' '.join(c['evidence_quote'] for c in packet['claims'])
+        seed=self.proposal();final={'subject':'An evidence-grounded new subject','question':'What do the sources establish?','kind':'quran'}
+        answers=iter([seed,final,{'approved':True,'issues':''}])
+        with patch.object(d,'source_text',return_value=source),patch.object(d,'research_packet',return_value=packet) as research:
+            result=d.generate_topic(lambda *args:next(answers),[],'2026-11-30')
+        self.assertEqual(research.call_args.args[1]['subject'],final['subject'])
+        self.assertTrue(result['id'].startswith('ai-'))
