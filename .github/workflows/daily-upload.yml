@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ['.github/workflows/private-video-trigger.txt']
   schedule:
-    - cron: '0 18 * * *' # 00:00 Asia/Dhaka (following day)
+    - cron: '30 17 * * *' # 23:30 Asia/Dhaka (UTC+6)
   workflow_dispatch:
     inputs:
       cleanup_run:
