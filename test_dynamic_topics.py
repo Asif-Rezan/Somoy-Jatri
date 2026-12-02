@@ -7,7 +7,7 @@ class ResearchTests(unittest.TestCase):
     def proposal(self):return {'subject':'A new sourced subject','question':'What changed here?','kind':'quran','urls':['https://quran.com/103']}
     def packet(self):
         return {'category':'Quran lessons','title_angle':'A fresh investigation','search_phrase':'Fresh subject','thumbnail_anchor':'hourglass','thumbnail_visual_story':'An hourglass beside an unlettered book in warm light','content_pillar':'time','investigation_question':'What does time teach?','visual_palette':['hourglass','book','light'],'hadith':[],
-                'claims':[{'text':f'Supported test claim {i}','source_id':'s1','evidence_quote':f'Exact retrieved evidence statement number {i}.'} for i in range(12)]}
+                'claims':[{'text':f'Exact retrieved evidence statement number {i}.','source_id':'s1','evidence_quote':f'Exact retrieved evidence statement number {i}.'} for i in range(12)]}
     def test_model_generates_topic_from_retrieved_evidence(self):
         packet=self.packet();text=' '.join(c['evidence_quote'] for c in packet['claims'])
         with patch.object(d,'source_text',return_value=text),patch.object(d,'research_packet',return_value=packet):
@@ -87,12 +87,12 @@ class ResearchTests(unittest.TestCase):
         self.assertTrue(all(length<16000 and budget<=1400 for length,budget in calls))
 
     def test_invalid_evidence_ids_are_retried_without_accepting_invented_quotes(self):
-        text=' '.join('A documented historical statement number '+str(i)+'.' for i in range(10))
+        text=' '.join('A documented historical statement number '+str(i)+'.' for i in range(20))
         calls=[]
         def ask(prompt,*args):
             calls.append(prompt)
             return {'claims':[{'text':'This claim cannot be traced to a source.', 'evidence_id':'invented'}]*4}
-        with self.assertRaisesRegex(ValueError,'Insufficient distinct sourced claims'):
+        with self.assertRaisesRegex(ValueError,'Insufficient distinct source'):
             d.research_packet(ask,self.proposal(),[{'id':'s1','text':text}])
         self.assertEqual(len(set(calls)),3)
 
@@ -214,16 +214,23 @@ class ResearchTests(unittest.TestCase):
                     'thumbnail_visual_story':anchor+' beside an unlettered book in warm light'}
             d.repair_metadata(ask,packet)
 
-    def test_review_receives_publisher_urls_and_exact_evidence_mapping(self):
-        import json
+    def test_exact_source_verification_does_not_depend_on_model_memory(self):
         packet=self.packet();text=' '.join(c['evidence_quote'] for c in packet['claims'])
-        def ask(prompt,budget,schema):
-            if 'subject' in schema['properties']:return self.proposal()
-            payload=json.loads(prompt[prompt.index('{'):])
-            self.assertEqual(payload['source_records'][0]['url'],d.canonical_source_url('https://quran.com/103'))
-            self.assertEqual(payload['source_records'][0]['id'],'s1')
-            self.assertEqual(len(payload['retrieved_evidence']),12)
-            return {'approved':True,'issues':''}
-        with patch.object(d,'source_text',return_value=text),patch.object(d,'research_packet',return_value=packet):
-            result=d.generate_topic(ask,[],'2026-12-02')
-        self.assertEqual(len(result['claims']),12)
+        review=d.verify_provenance(packet,[{'id':'s1','url':'https://quran.com/6','text':text}])
+        self.assertTrue(review['approved']);self.assertEqual(review['claims'],12)
+        packet['claims'][0]['source_id']='s2'
+        with self.assertRaisesRegex(ValueError,'matching retrieved evidence'):
+            d.verify_provenance(packet,[{'id':'s1','text':text}])
+
+    def test_paraphrase_or_added_interpretation_is_not_accepted_as_exact_evidence(self):
+        packet=self.packet();text=' '.join(c['evidence_quote'] for c in packet['claims'])
+        packet['claims'][0]['text']='An unsupported interpretation of a real quoted source.'
+        with self.assertRaisesRegex(ValueError,'adds interpretation'):
+            d.verify_provenance(packet,[{'id':'s1','text':text}])
+
+    def test_insufficient_evidence_rejects_before_expensive_model_calls(self):
+        ask=unittest.mock.Mock()
+        text=' '.join('A short documented statement number '+str(i)+'.' for i in range(6))
+        with self.assertRaisesRegex(ValueError,'Insufficient distinct source excerpts'):
+            d.research_packet(ask,self.proposal(),[{'id':'s1','text':text}])
+        ask.assert_not_called()
