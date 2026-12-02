@@ -1,2 +1,1 @@
-Full generation after source-grounded batch research and cache-safe metadata retries: 2026-11-30T04:45:52.748933+00:00
-New full generation requested 20261202T045139Z; daily schedule 00:00 Asia/Dhaka.
+New full production generation requested after verified workflow error repairs. 2026-12-02T10:09:59.579105+00:00

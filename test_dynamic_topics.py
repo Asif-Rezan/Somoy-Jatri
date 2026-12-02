@@ -213,3 +213,17 @@ class ResearchTests(unittest.TestCase):
                 return {'search_phrase':'An evidence grounded subject','thumbnail_anchor':anchor,
                     'thumbnail_visual_story':anchor+' beside an unlettered book in warm light'}
             d.repair_metadata(ask,packet)
+
+    def test_review_receives_publisher_urls_and_exact_evidence_mapping(self):
+        import json
+        packet=self.packet();text=' '.join(c['evidence_quote'] for c in packet['claims'])
+        def ask(prompt,budget,schema):
+            if 'subject' in schema['properties']:return self.proposal()
+            payload=json.loads(prompt[prompt.index('{'):])
+            self.assertEqual(payload['source_records'][0]['url'],d.canonical_source_url('https://quran.com/103'))
+            self.assertEqual(payload['source_records'][0]['id'],'s1')
+            self.assertEqual(len(payload['retrieved_evidence']),12)
+            return {'approved':True,'issues':''}
+        with patch.object(d,'source_text',return_value=text),patch.object(d,'research_packet',return_value=packet):
+            result=d.generate_topic(ask,[],'2026-12-02')
+        self.assertEqual(len(result['claims']),12)
