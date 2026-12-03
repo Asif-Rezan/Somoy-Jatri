@@ -14,7 +14,7 @@ class TopicSafetyTests(unittest.TestCase):
         jobs=yaml.safe_load(Path('.github/workflows/daily-upload.yml').read_text())['jobs']
         self.assertIn('steps.story.outputs.skipped',jobs['prepare']['outputs']['skipped'])
         self.assertIn('needs.prepare.outputs.skipped',jobs['images']['if'])
-        self.assertEqual(jobs['finish']['needs'],'images')
+        self.assertEqual(jobs['finish']['needs'],['daily-slot','images'])
         for step in jobs['prepare']['steps']:
             if step.get('name') in ('Prepare narration and storyboard','Save preparation privately'):
                 self.assertIn('steps.story.outputs.skipped',step['if'])
