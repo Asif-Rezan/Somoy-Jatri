@@ -143,6 +143,39 @@ def narration_batch(prompt, keys, target, ask):
     raise RuntimeError('Qwen narration missed measured chapter word targets after three attempts')
 
 
+def repair_grounded_chapters(parts, keys, scenes, topic, issues, target, ask, first_chapter):
+    """Edit only reviewer-identified chapters, then re-audit the full batch."""
+    from islamic_content import SourceGroundingError,audit_narration,CONTENT_POLICY
+    repaired=list(parts)
+    claims={claim['id']:claim for claim in topic['claims']}
+    numbers={int(n) for issue in issues for n in re.findall(r'chapter\s+(\d+)',issue,re.I)}
+    selected=[i for i in range(len(keys)) if first_chapter+i in numbers] if numbers else list(range(len(keys)))
+    if not selected:selected=list(range(len(keys)))
+    for i in selected:
+        evidence=[claims[k] for k in scenes[i]['claim_ids']]
+        feedback=issues
+        for attempt in range(2):
+            prompt=('Repair ONE rejected chapter using ONLY its assigned claims. '+CONTENT_POLICY+
+                ' Explain what the source actually states in positive terms. '
+                'Delete unsupported sentences; do not replace them with claims about what the source '
+                'does not say, imply, prove or discuss. Avoid exclusive interpretations unless explicit in evidence. '
+                'Label modern reflections explicitly and do not present them as religious teachings. '
+                'Preserve a supported opening/transition question and the same chapter topic. '
+                'Return just this narration key: '+keys[i]+'. Evidence: '+json.dumps(evidence)+
+                '. Rejected narration to revise: '+repaired[i]+'. Review feedback (not evidence): '+json.dumps(feedback)+
+                '. Repair attempt '+str(attempt+1))
+            candidate=narration_batch(prompt,[keys[i]],target,ask)[0]
+            review={'evidence':topic,'scenes':[dict(scenes[i],narration=candidate)]}
+            try:audit_narration(review,ask,first_chapter=first_chapter+i)
+            except SourceGroundingError as error:
+                feedback=error.issues
+                if attempt==1:raise
+            else:
+                repaired[i]=candidate;break
+    review={'evidence':topic,'scenes':[dict(scene,narration=text) for scene,text in zip(scenes,repaired)]}
+    audit_narration(review,ask,first_chapter=first_chapter)
+    return repaired,review
+
 def make_story(day, previous, checkpoint=None):
     if os.getenv('STORY_FILE'):
         # Explicit original test story only; daily jobs must generate fresh stories.
@@ -189,6 +222,10 @@ def make_story(day, previous, checkpoint=None):
         "Open with the investigation_question and a surviving clue. Develop the investigation with sourced "
         "interpretations and resolve the opening question before the closing chapter."
     )
+    if not coverage:
+        structure=('Organize twenty thematic chapters around supplied Quran/hadith meanings. '
+                   'Ask a source-supported thematic question, not an invented historical object or event. '
+                   'Chronological eras, turning points and surviving clues apply ONLY to historical evidence.')
     theme = CONTENT_POLICY + ' Evidence packet: ' + json.dumps(topic)
     outline_schema = story_outline_schema(topic)
     recent_context = [{'title': str(item.get('title', ''))[:100],
@@ -241,16 +278,16 @@ def make_story(day, previous, checkpoint=None):
         if begin == 0:
             engagement = ('In chapter one, open immediately on a concrete sourced place, object, or decision. '
                           'Ask a short, specific historical question within the first 34 spoken words. '
-                          'Save its answer for the ending.')
+                          'Save its answer for the ending.') if coverage else ('Open with a short thematic question supported by the assigned claims within the first 34 spoken words. Answer it using the supplied meaning; do not invent a historical scene.')
         elif begin in (5,10):
             engagement = ('Open this era with a concrete discovery from the assigned claims, and ask a '
-                          'new question about what changed next. Keep it grounded in the evidence.')
+                          'new question about what changed next. Keep it grounded in the evidence.') if coverage else ('Ask a short thematic question answered directly by the assigned claims. No invented event, era or change over time.')
         elif begin == 15:
             first = ' '.join(outline['scenes'][0]['narration'].split()[:34])
             engagement = (f'Opening question, for continuity only: {first} '
                           'In the final chapter, revisit that opening motif and answer the question '
                           'using the assigned evidence. Distinguish surviving evidence from reconstruction. '
-                          'End with three short turning-point statements suitable for a twenty-to-thirty-second recap.')
+                          'End with three short turning-point statements suitable for a twenty-to-thirty-second recap.') if coverage else (f'Opening question for continuity only: {first}. Answer it using assigned evidence, and close with three brief source-supported thematic points. Do not invent chronology or historical turning points.')
         prompt = f'''Write chapters {begin+1} through {begin+5} of this English {documentary}.
         Content rules: {CONTENT_POLICY}
         Title: {outline['title']}.
@@ -260,7 +297,7 @@ def make_story(day, previous, checkpoint=None):
         Previous ending for transitions only: {prior[-500:]}.
         Use each chapter's assigned claims as its only factual evidence. Outline directions, images and prior
         narration are not sources. Do not infer motives, architectural details, activities or causation.
-        Attribute the evidence and explain what the record establishes. Label any reflection explicitly.
+        Attribute the evidence and explain what it actually states in positive terms. Do not claim what it does not imply, does not discuss, or solely means. Delete unsupported ideas rather than deny them. Label modern reflections explicitly; never present them as religious teaching.
         {engagement}
         Where relevant, connect ordinary people to a documented activity. A short standalone
         sentence before a major payoff may create a natural spoken pause.
@@ -276,8 +313,10 @@ def make_story(day, previous, checkpoint=None):
             try:
                 audit_narration(review, ask, first_chapter=begin+1)
             except SourceGroundingError as error:
+                if checkpoint is not None:checkpoint.save('narration-review-'+str(begin+1)+'-'+str(attempt)+'.json',{'issues':error.issues,'chapters':dict(zip(keys,parts))})
                 if attempt == 3:
-                    raise
+                    parts,review=repair_grounded_chapters(parts,keys,scenes,topic,error.issues,chapter_target,ask,begin+1)
+                    break
                 print(json.dumps({'check': 'Narration batch source review', 'first_chapter': begin+1,
                                   'attempt': attempt, 'passed': False}), flush=True)
                 feedback = ('\nRemove or explicitly correct these unsupported statements. '

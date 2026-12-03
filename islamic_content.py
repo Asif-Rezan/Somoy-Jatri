@@ -17,7 +17,7 @@ CONTENT_POLICY = ('Write English educational documentary narration in the third 
     'Distinguish sourced reports from modern reflection and explicitly hypothetical examples. '
     'Do not derive legal rulings, guarantee rewards for new practices, attack sects, or treat disputed history as certain. '
     'For history explain chronology and evidence; for hadith explain the supplied meaning without adding religious claims. '
-    'When evidence is limited, explain its limits instead of padding it with invented facts.')
+    'When evidence is limited, stay close to its stated meaning. Do not invent claims about what a source does not say, prove or imply. Label modern reflections explicitly and do not attribute them to religious teaching.')
 
 
 def catalog():

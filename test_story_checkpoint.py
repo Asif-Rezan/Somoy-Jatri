@@ -107,3 +107,26 @@ class StoryCheckpointTests(unittest.TestCase):
             self.assertTrue(result['scenes'][5]['narration'].startswith('Evidence'))
             self.assertTrue(result['grounding_review']['passed'])
             generate.assert_not_called()
+
+    def test_single_chapter_repair_preserves_approved_chapters_and_reaudits(self):
+        import workflow as w
+        from unittest.mock import Mock
+        topic={'claims':[{'id':'c1','text':'A sourced teaching','source_id':'s1'}]}
+        scenes=[{'claim_ids':['c1']} for _ in range(5)]
+        parts=['approved '+str(i) for i in range(5)]
+        with patch.object(w,'narration_batch',return_value=['repaired chapter']) as write,patch('islamic_content.audit_narration') as audit:
+            repaired,review=w.repair_grounded_chapters(parts,[f'chapter_{i:02}' for i in range(6,11)],scenes,topic,['Chapter 8: unsupported negative assertion'],110,Mock(),6)
+        self.assertEqual(repaired[:2],parts[:2]);self.assertEqual(repaired[3:],parts[3:])
+        self.assertEqual(repaired[2],'repaired chapter')
+        self.assertEqual(write.call_args.args[1],['chapter_08'])
+        self.assertEqual(audit.call_count,2)
+        self.assertEqual(audit.call_args_list[0].kwargs['first_chapter'],8)
+
+    def test_persistent_chapter_failure_never_bypasses_audit(self):
+        import workflow as w
+        from islamic_content import SourceGroundingError
+        from unittest.mock import Mock
+        with patch.object(w,'narration_batch',return_value=['still unsupported']) as write,patch('islamic_content.audit_narration',side_effect=SourceGroundingError(['Chapter 1: unsupported'])):
+            with self.assertRaises(SourceGroundingError):
+                w.repair_grounded_chapters(['bad'],['chapter_01'],[{'claim_ids':['c1']}],{'claims':[{'id':'c1','text':'source','source_id':'s1'}]},['Chapter 1: unsupported'],110,Mock(),1)
+        self.assertEqual(write.call_count,2)
