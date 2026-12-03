@@ -1,1 +1,1 @@
-Full production with targeted source-grounded chapter repair: 2026-12-03T04:45:09.506148+00:00
+Owner requested a new full production generation using latest main: 2026-12-03T05:17:29.715118+00:00
