@@ -199,8 +199,17 @@ def repair_grounded_chapters(parts, keys, scenes, topic, issues, target, ask, fi
                     repaired[i]=candidate;break
             else:
                 repaired[i]=candidate;break
-    review={'evidence':topic,'scenes':[dict(scene,narration=text) for scene,text in zip(scenes,repaired)]}
-    audit_narration(review,ask,first_chapter=first_chapter)
+    # Review each remaining chapter against its own claims. Combining repaired
+    # chapters into another long prompt caused the small reviewer to attribute
+    # rejected statements to the wrong chapter after individual reviews passed.
+    for i in range(len(scenes)):
+        if i in selected:
+            continue  # The final candidate already passed its individual audit.
+        single={'evidence':topic,'scenes':[dict(scenes[i],narration=repaired[i])]}
+        audit_narration(single,ask,first_chapter=first_chapter+i)
+    review={'evidence':topic,'scenes':[dict(scene,narration=text) for scene,text in zip(scenes,repaired)],
+        'grounding_review':{'passed':True,'method':'same-model-evidence-review',
+            'scope':'every-chapter-individually','not_independent_scholarly_verification':True}}
     return repaired,review
 
 def make_story(day, previous, checkpoint=None):

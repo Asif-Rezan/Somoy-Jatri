@@ -119,8 +119,11 @@ class StoryCheckpointTests(unittest.TestCase):
         self.assertEqual(repaired[:2],parts[:2]);self.assertEqual(repaired[3:],parts[3:])
         self.assertEqual(repaired[2],'repaired chapter')
         self.assertEqual(write.call_args.args[1],['chapter_08'])
-        self.assertEqual(audit.call_count,2)
+        self.assertEqual(audit.call_count,5)
         self.assertEqual(audit.call_args_list[0].kwargs['first_chapter'],8)
+        self.assertEqual(sorted(c.kwargs['first_chapter'] for c in audit.call_args_list),[6,7,8,9,10])
+        self.assertTrue(all(len(c.args[0]['scenes'])==1 for c in audit.call_args_list))
+        self.assertEqual(review['grounding_review']['scope'],'every-chapter-individually')
 
     def test_persistent_chapter_failure_never_bypasses_audit(self):
         import workflow as w
