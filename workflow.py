@@ -143,6 +143,29 @@ def narration_batch(prompt, keys, target, ask):
     raise RuntimeError('Qwen narration missed measured chapter word targets after three attempts')
 
 
+def claim_linked_repair(evidence,target,ask,issues):
+    """Build a factual chapter from separately attributed source paraphrases."""
+    import math
+    lower=max(85,target-10);upper=target+20
+    sentence_schema={'type':'object','properties':{
+        'claim_id':{'type':'string','enum':[c['id'] for c in evidence]},
+        'sentence':narration_text_schema(math.ceil(lower/8),upper//8)},
+        'required':['claim_id','sentence'],'additionalProperties':False}
+    schema={'type':'object','properties':{'sentences':{'type':'array','minItems':8,'maxItems':8,'items':sentence_schema}},
+            'required':['sentences'],'additionalProperties':False}
+    result=ask('Repair this rejected factual chapter with exactly eight complete source-grounded sentences. '
+        'Each sentence must paraphrase ONLY its claim_id, with explicit source attribution when stating a teaching. '
+        'Explain different supported details without adding modern reflections, historical context from memory, unsupported implications, exclusions, examples, or claims about what a source does not say. '
+        'No malformed joined words. No quote marks, headings or call to action. Claim IDs are bookkeeping and will not be spoken. '
+        'Evidence: '+json.dumps(evidence)+'. Reviewer feedback is NOT evidence: '+json.dumps(issues),2200,schema)
+    from jsonschema import Draft202012Validator
+    Draft202012Validator(schema).validate(result)
+    text=' '.join(row['sentence'] for row in result['sentences'])
+    if not lower<=len(text.split())<=upper:raise ValueError('Claim-linked repair missed measured word budget')
+    from islamic_content import validate_narration
+    validate_narration(text)
+    return text
+
 def repair_grounded_chapters(parts, keys, scenes, topic, issues, target, ask, first_chapter):
     """Edit only reviewer-identified chapters, then re-audit the full batch."""
     from islamic_content import SourceGroundingError,audit_narration,CONTENT_POLICY
@@ -169,7 +192,11 @@ def repair_grounded_chapters(parts, keys, scenes, topic, issues, target, ask, fi
             try:audit_narration(review,ask,first_chapter=first_chapter+i)
             except SourceGroundingError as error:
                 feedback=error.issues
-                if attempt==1:raise
+                if attempt==1:
+                    candidate=claim_linked_repair(evidence,target,ask,feedback)
+                    review={'evidence':topic,'scenes':[dict(scenes[i],narration=candidate)]}
+                    audit_narration(review,ask,first_chapter=first_chapter+i)
+                    repaired[i]=candidate;break
             else:
                 repaired[i]=candidate;break
     review={'evidence':topic,'scenes':[dict(scene,narration=text) for scene,text in zip(scenes,repaired)]}

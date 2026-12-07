@@ -126,7 +126,7 @@ class StoryCheckpointTests(unittest.TestCase):
         import workflow as w
         from islamic_content import SourceGroundingError
         from unittest.mock import Mock
-        with patch.object(w,'narration_batch',return_value=['still unsupported']) as write,patch('islamic_content.audit_narration',side_effect=SourceGroundingError(['Chapter 1: unsupported'])):
+        with patch.object(w,'claim_linked_repair',return_value='still unsupported'),patch.object(w,'narration_batch',return_value=['still unsupported']) as write,patch('islamic_content.audit_narration',side_effect=SourceGroundingError(['Chapter 1: unsupported'])):
             with self.assertRaises(SourceGroundingError):
                 w.repair_grounded_chapters(['bad'],['chapter_01'],[{'claim_ids':['c1']}],{'claims':[{'id':'c1','text':'source','source_id':'s1'}]},['Chapter 1: unsupported'],110,Mock(),1)
         self.assertEqual(write.call_count,2)
