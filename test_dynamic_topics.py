@@ -234,3 +234,17 @@ class ResearchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Insufficient distinct source excerpts'):
             d.research_packet(ask,self.proposal(),[{'id':'s1','text':text}])
         ask.assert_not_called()
+
+class RefinedSubjectHistoryTests(unittest.TestCase):
+ def test_rejected_refined_subject_is_named_in_next_research_prompt(self):
+  import hashlib,re
+  subject='A published source theme';identity='ai-'+hashlib.sha256(re.sub(r'\W+',' ',subject.lower()).strip().encode()).hexdigest()[:24]
+  prompts=[]
+  def ask(prompt,*args):
+   prompts.append(prompt)
+   return dict(subject='New research seed '+str(len(prompts)),question='What changed?',kind='quran',urls=['https://quran.com/2'])
+  def refine(ask,proposal,sources,**kwargs):proposal['subject']=subject;return {}
+  with patch.object(d,'source_text',return_value='Retrieved evidence'),patch.object(d,'research_packet',side_effect=refine),self.assertRaises(d.TopicCatalogExhausted):
+   d.generate_topic(ask,[dict(topic_id=identity,title='A different public title')],'2026-12-14')
+  self.assertEqual(len(prompts),4)
+  self.assertIn(subject,prompts[1]);self.assertIn('Previously published subject: '+subject,prompts[1])

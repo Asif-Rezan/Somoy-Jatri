@@ -228,7 +228,7 @@ def generate_topic(ask,previous,day,checkpoint=None):
             if proposal['subject'].casefold() in {subject.casefold() for subject in attempted_subjects}:raise ValueError('Research repeated a previously rejected subject')
             attempted_subjects.append(proposal['subject'])
             identity='ai-'+hashlib.sha256(re.sub(r'\W+',' ',proposal['subject'].lower()).strip().encode()).hexdigest()[:24]
-            if identity in used:raise ValueError('Previously published subject')
+            if identity in used:raise ValueError('Previously published subject: '+proposal['subject'])
             sources=[]
             for i,url in enumerate(proposal['urls'],1):
                 url=canonical_source_url(url)
@@ -240,8 +240,9 @@ def generate_topic(ask,previous,day,checkpoint=None):
                     print(json.dumps({'check':'source_rejected','reason':type(error).__name__,'detail':str(error) if isinstance(error,ValueError) else 'source_http_error','status':getattr(getattr(error,'response',None),'status_code',None)}),flush=True)
             if not sources:raise ValueError('No proposed source page could be retrieved')
             packet=research_packet(ask,proposal,sources,published_titles=titles[-60:])
+            if proposal['subject'] not in attempted_subjects:attempted_subjects.append(proposal['subject'])
             identity='ai-'+hashlib.sha256(re.sub(r'\W+',' ',proposal['subject'].lower()).strip().encode()).hexdigest()[:24]
-            if identity in used:raise ValueError('Previously published subject')
+            if identity in used:raise ValueError('Previously published subject: '+proposal['subject'])
             repair_metadata(ask,packet)
             review=verify_provenance(packet,sources)
             # Model review is needed for generated report references, not for
