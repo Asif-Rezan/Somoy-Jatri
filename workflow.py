@@ -193,9 +193,16 @@ def repair_grounded_chapters(parts, keys, scenes, topic, issues, target, ask, fi
             except SourceGroundingError as error:
                 feedback=error.issues
                 if attempt==1:
-                    candidate=claim_linked_repair(evidence,target,ask,feedback)
-                    review={'evidence':topic,'scenes':[dict(scenes[i],narration=candidate)]}
-                    audit_narration(review,ask,first_chapter=first_chapter+i)
+                    for ledger_attempt in range(2):
+                        candidate=claim_linked_repair(evidence,target,ask,feedback)
+                        review={'evidence':topic,'scenes':[dict(scenes[i],narration=candidate)]}
+                        try:audit_narration(review,ask,first_chapter=first_chapter+i)
+                        except SourceGroundingError as ledger_error:
+                            if ledger_attempt==1:raise
+                            feedback=ledger_error.issues
+                            print(json.dumps({'check':'Claim-linked source repair','chapter':first_chapter+i,
+                                'attempt':ledger_attempt+1,'passed':False}),flush=True)
+                        else:break
                     repaired[i]=candidate;break
             else:
                 repaired[i]=candidate;break
@@ -206,7 +213,13 @@ def repair_grounded_chapters(parts, keys, scenes, topic, issues, target, ask, fi
         if i in selected:
             continue  # The final candidate already passed its individual audit.
         single={'evidence':topic,'scenes':[dict(scenes[i],narration=repaired[i])]}
-        audit_narration(single,ask,first_chapter=first_chapter+i)
+        try:audit_narration(single,ask,first_chapter=first_chapter+i)
+        except SourceGroundingError as remaining_error:
+            # A batch review may miss a problem found by the focused audit.
+            # Repair that single chapter through the same bounded audited path.
+            fixed,_=repair_grounded_chapters([repaired[i]],[keys[i]],[scenes[i]],topic,
+                remaining_error.issues,target,ask,first_chapter+i)
+            repaired[i]=fixed[0]
     review={'evidence':topic,'scenes':[dict(scene,narration=text) for scene,text in zip(scenes,repaired)],
         'grounding_review':{'passed':True,'method':'same-model-evidence-review',
             'scope':'every-chapter-individually','not_independent_scholarly_verification':True}}
