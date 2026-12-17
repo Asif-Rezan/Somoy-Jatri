@@ -130,7 +130,16 @@ def narration_batch(prompt, keys, target, ask):
         counts = {key: len(values[key].split()) for key in keys}
         if all(lower <= count <= upper for count in counts.values()):
             from islamic_content import validate_narration
-            for value in values.values(): validate_narration(value)
+            try:
+                for value in values.values(): validate_narration(value)
+            except ValueError as error:
+                feedback=('\nRewrite the rejected narration as sourced indirect paraphrases. '
+                    + str(error)+'. Never say Allah/God/the Prophet said, says or promised. '
+                    'Preserve the assigned claims, word budget and complete sentences. '
+                    'Rejected draft: '+json.dumps(group))
+                print(json.dumps({'check':'Narration policy repair','attempt':attempt+1,
+                    'reason':str(error)}),flush=True)
+                continue
             return [values[key] for key in keys]
         print(json.dumps({'check': 'Qwen narration word targets', 'attempt': attempt + 1,
             'passed': False, 'chapter_words': counts, 'minimum': lower, 'maximum': upper}), flush=True)
@@ -194,7 +203,11 @@ def repair_grounded_chapters(parts, keys, scenes, topic, issues, target, ask, fi
                 feedback=error.issues
                 if attempt==1:
                     for ledger_attempt in range(2):
-                        candidate=claim_linked_repair(evidence,target,ask,feedback)
+                        try:candidate=claim_linked_repair(evidence,target,ask,feedback)
+                        except ValueError as policy_error:
+                            if ledger_attempt==1:raise
+                            feedback=[str(policy_error)]
+                            continue
                         review={'evidence':topic,'scenes':[dict(scenes[i],narration=candidate)]}
                         try:audit_narration(review,ask,first_chapter=first_chapter+i)
                         except SourceGroundingError as ledger_error:

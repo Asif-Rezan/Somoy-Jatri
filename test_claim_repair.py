@@ -2,6 +2,16 @@ import unittest
 from unittest.mock import patch,Mock
 import workflow as w
 class ClaimRepairTests(unittest.TestCase):
+ def test_religious_quotation_gets_bounded_paraphrase_repair(self):
+  bad='Allah said '+('supported '*107)+'meaning.'
+  good='The supplied source explains '+('supported '*105)+'meaning.'
+  ask=Mock(side_effect=[{'narrations':{'chapter_01':bad}}, {'narrations':{'chapter_01':good}}])
+  self.assertEqual(w.narration_batch('Use the supplied evidence.', ['chapter_01'],110,ask),[good])
+  self.assertIn('sourced indirect paraphrases',ask.call_args.args[0])
+ def test_persistently_forbidden_quotation_never_passes(self):
+  ask=Mock(return_value={'narrations':{'chapter_01':'Allah said '+('supported '*107)+'meaning.'}})
+  with self.assertRaises(RuntimeError):w.narration_batch('Use evidence.', ['chapter_01'],110,ask)
+  self.assertEqual(ask.call_count,3)
  def test_ledger_rescue_is_audited_and_preserves_other_chapters(self):
   from islamic_content import SourceGroundingError
   topic={'claims':[{'id':'c1','text':'A sourced teaching','source_id':'s1'}]}
